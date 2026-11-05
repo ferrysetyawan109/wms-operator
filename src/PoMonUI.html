@@ -1,0 +1,1021 @@
+<style>
+.po-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.po-tile{border:1px solid var(--bd,#ddd);border-radius:10px;padding:10px 14px;background:var(--card,#fff);cursor:pointer;border-top:5px solid var(--bd,#ddd)}
+.po-tile.on{outline:2px solid var(--accent,#0B6B3A)}
+.po-tile .l{font-size:12px;color:var(--mut,#777);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.po-tile .v{font:700 30px 'Barlow Condensed',sans-serif;line-height:1.15}
+.po-tile.bad{border-top-color:#c0392b}.po-tile.bad .v{color:#c0392b}
+.po-tile.warn{border-top-color:#e0a800}.po-tile.ok{border-top-color:#0B6B3A}
+.po-seg{display:flex;gap:2px;min-width:112px}
+.po-seg i{flex:1;height:8px;border-radius:2px;background:var(--bd,#ddd)}
+.po-seg i.d{background:#0B6B3A}.po-seg i.n{background:#e0a800}
+.po-bar{height:6px;border-radius:3px;background:var(--bd,#ddd);overflow:hidden;min-width:70px}
+.po-bar b{display:block;height:100%;background:#0B6B3A}
+.po-bar.k b{background:#e0a800}
+.po-steps{display:flex;flex-direction:column;gap:0}
+.po-step{display:flex;gap:10px;padding:5px 0;align-items:flex-start}
+.po-step .dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--bd,#ccc);flex:none;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff}
+.po-step.d .dot{background:#0B6B3A;border-color:#0B6B3A}.po-step.n .dot{border-color:#e0a800;background:#fff3c4}
+.po-step.o{opacity:.55}
+.po-step.k{opacity:.55}.po-step.k .dot{border-style:dashed}
+.po-sep{margin:10px 0 4px;padding:6px 10px;border-left:3px solid #0B6B3A;background:rgba(11,107,58,.07);border-radius:6px;font-size:13px}
+.po-sep b{font-weight:700}
+.po-step .t{font-weight:700}.po-step .s{font-size:12px;color:var(--mut,#777)}
+.po-wrap{max-width:100%;overflow-x:auto}
+.po-pre{max-height:220px;overflow:auto;font-size:12px;border:1px solid var(--bd,#ddd);border-radius:8px;padding:6px 10px}
+.po-drop{border:2px dashed var(--bd,#bbb);border-radius:10px;padding:18px;text-align:center}
+.po-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:760px){.po-two{grid-template-columns:1fr}}
+.po-urg{color:#c0392b;font-weight:700}
+.po-board{display:grid;grid-template-columns:repeat(6,minmax(168px,1fr));gap:10px;align-items:start}
+@media(max-width:1150px){.po-board{grid-template-columns:repeat(3,minmax(168px,1fr))}}
+@media(max-width:700px){.po-board{grid-template-columns:1fr}}
+.po-col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.po-colh{border-top:3px solid var(--bd,#ddd);padding-top:7px;display:flex;align-items:baseline;justify-content:space-between;gap:6px;cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left;font:inherit}
+.po-colh .l{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mut,#777)}
+.po-colh .n{font:700 18px 'Barlow Condensed',sans-serif}
+.po-card{border:1px solid var(--bd,#ddd);border-radius:10px;background:var(--card,#fff);padding:9px 11px;display:flex;flex-direction:column;gap:4px;cursor:pointer;text-align:left;font:inherit;width:100%}
+.po-card:hover{border-color:var(--accent,#0B6B3A)}
+.po-card .t{font-weight:700;font-size:14.5px}
+.po-card .s{font-size:12px;color:var(--mut,#777);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.po-card .w{font-size:12px;font-weight:600}
+.po-more{font-size:12.5px;color:var(--mut,#777);background:none;border:0;text-align:left;padding:2px 0;cursor:pointer;font-family:inherit}
+.po-empty{font-size:12px;color:var(--mut,#999);padding:6px 2px}
+.pu-card{border:1px solid var(--bd,#ddd);border-radius:12px;background:var(--card,#fff);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.pu-card.telat{border-left:4px solid #c0392b}
+.pu-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pu-arah{font-weight:700;font-size:14px}
+.pu-step{display:flex;gap:3px;max-width:520px}
+.pu-step i{flex:1;height:7px;border-radius:3px;background:var(--bd,#ddd)}
+.pu-step i.d{background:#0B6B3A}.pu-step i.n{background:#e0a800}
+.pu-lbl{display:flex;justify-content:space-between;max-width:520px;font-size:10.5px;color:var(--mut,#888)}
+.pu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 16px;font-size:13px}
+.pu-grid b{font-weight:600}
+.lk-hero{display:flex;flex-direction:column;gap:6px}
+.lk-pos{font-size:20px;font-weight:700;line-height:1.25}
+.lk-next{font-size:14px;color:var(--mut,#666)}
+.lk-bar{display:flex;gap:3px}
+.lk-bar i{flex:1;height:9px;border-radius:3px;background:var(--bd,#ddd)}
+.lk-bar i.d{background:#0B6B3A}.lk-bar i.n{background:#e0a800}
+.lk-st{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;font-size:10.5px;color:var(--mut,#888)}
+.lk-tl{display:flex;flex-direction:column}
+.lk-ev{display:grid;grid-template-columns:116px 14px minmax(0,1fr);gap:10px;padding:7px 0;border-bottom:1px dashed var(--bd,#e5e5e5)}
+.lk-ev:last-child{border-bottom:0}
+.lk-ev .w{font-size:12px;color:var(--mut,#888);font-variant-numeric:tabular-nums}
+.lk-ev .o{display:block;width:10px;height:10px;min-width:10px;border-radius:50%;margin-top:4px;justify-self:center;background:#0B6B3A}
+.lk-ev .o.upd{background:#4C7FA8}.lk-ev .o.pu{background:#7a4fa8}.lk-ev .o.rcv{background:#0B6B3A}.lk-ev .o.cust{background:#e08a1e}.lk-ev .o.warn{background:#c0392b}.lk-ev .o.pr,.lk-ev .o.po{background:#8a8574}
+.lk-ev .t{font-weight:600;font-size:13.5px}
+.lk-ev .i{font-size:12.5px;color:var(--mut,#777);overflow-wrap:anywhere}
+@media(max-width:600px){.lk-ev{grid-template-columns:86px 12px minmax(0,1fr)}.lk-st{display:none}}
+.lk-ev .o.bayar{background:#2f7d74}
+.lk-alur{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:0;margin:6px 0 2px}
+.lk-a{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:0 2px}
+.lk-a:before{content:'';position:absolute;top:8px;left:-50%;width:100%;height:3px;background:var(--bd,#ddd);z-index:0}
+.lk-a:first-child:before{display:none}
+.lk-a.d:before,.lk-a.n:before{background:#0B6B3A}
+.lk-a i{position:relative;z-index:1;width:18px;height:18px;border-radius:50%;background:var(--card,#fff);border:3px solid var(--bd,#ccc);display:block}
+.lk-a.d i{background:#0B6B3A;border-color:#0B6B3A}.lk-a.n i{background:#fff3c4;border-color:#e0a800}
+.lk-a.s{opacity:.45}.lk-a.s i{border-style:dashed}
+.lk-a b{font-size:11.5px;line-height:1.2;font-weight:600}.lk-a.n b{color:#9a6b00}
+.lk-a span{font-size:10.5px;color:var(--mut,#888);font-variant-numeric:tabular-nums;min-height:13px}
+.lk-grp{display:grid;grid-template-columns:5fr 4fr;gap:6px;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut,#888);font-weight:700}
+.lk-grp div{border-bottom:1px solid var(--bd,#e5e5e5);padding-bottom:2px}
+@media(max-width:640px){.lk-alur{grid-template-columns:1fr;gap:0}.lk-grp{display:none}
+ .lk-a{flex-direction:row;align-items:center;text-align:left;gap:10px;padding:4px 0}
+ .lk-a:before{top:-50%;left:7px;width:3px;height:100%}
+ .lk-a b{font-size:13px;flex:1}.lk-a span{font-size:11.5px}}
+.bm-row td{vertical-align:top}
+.memo{background:#fff;color:#111;border:1px solid #ccc;border-radius:8px;padding:22px 26px;font-size:13.5px;line-height:1.45}
+.memo h1{font-size:20px;margin:0 0 2px;letter-spacing:.02em}
+.memo .kop{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:12px}
+.memo table{width:100%!important;display:table!important;table-layout:auto;border-collapse:collapse;margin:8px 0}
+.memo tr:hover td,.memo tr:hover th{background:inherit!important}.memo td{background:#fff!important}
+.memo td,.memo th{border:1px solid #bbb;padding:6px 8px;text-align:left;vertical-align:top}
+.memo th{background:#f2f2f2;width:30%}
+.memo .ttd{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px;text-align:center}
+.memo .ttd div{border-top:1px solid #111;padding-top:4px;margin-top:56px;font-size:12px}
+</style>
+<script>
+(function(){
+var C=function(){return S.cache.po=S.cache.po||{tab:'mon',mode:'buka',wh:'',q:''};};
+var dash=function(){return h('span',{class:'sub'},'-');};
+var BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+var ddm=function(s){s=String(s||'').slice(0,10);return s.length===10?(+s.slice(8,10))+' '+BLN[+s.slice(5,7)-1]:'';};
+/* blok tanggal: 1-10, 11-20, 21-akhir bulan. Blok yang memuat tanggal update = W1, blok berikutnya W2, dst (lintas bulan) */
+function weekRange(d,n){
+ d=String(d||'').slice(0,10);n=+n;if(d.length!==10||!(n>=1))return null;
+ var y=+d.slice(0,4),m=+d.slice(5,7)-1,dd=+d.slice(8,10),b=dd<=10?0:dd<=20?1:2,t=y*36+m*3+b+(n-1),ym=Math.floor(t/3),part=t-ym*3,yy=Math.floor(ym/12),mm=ym-yy*12;
+ var eom=new Date(Date.UTC(yy,mm+1,0)).getUTCDate(),z=function(x){return ('0'+x).slice(-2);};
+ return {from:yy+'-'+z(mm+1)+'-'+z([1,11,21][part]),to:yy+'-'+z(mm+1)+'-'+z([10,20,eom][part])};
+}
+function slaPill(p,sla){
+ if(!p.open)return h('span',{class:'pill '+(p.canceled?'k':'g')},p.canceled?'Batal':p.full?'Selesai':'Closed SAP');
+ return h('span',{class:'pill '+(p.urgent?'r':p.umur>sla*0.7?'y':'g')},p.umur+' hr'+(p.urgent?' · URGENT':''));
+}
+function stageBar(stage,labels){
+ return h('div',{class:'po-seg',title:labels[Math.min(stage,7)-1]},labels.map(function(l,i){return h('i',{class:i+1<stage||stage===7?'d':i+1===stage?'n':'',title:l});}));
+}
+function supplyCell(p){
+ var pct=p.pct||0;
+ return h('div',null,h('div',{class:'po-bar'+(p.kurang_alert?' k':'')},h('b',{style:{width:pct+'%'}})),
+  h('div',{class:'sub small'},fmt(p.rcv)+' / '+fmt(p.qty)),
+  p.kurang_alert&&h('span',{class:'pill r'},'Kurang '+fmt(p.kurang)),p.full&&h('span',{class:'pill g'},'Full supply'));
+}
+function estCell(p){
+ var u=p.upd;if(!u||!u.est_to)return dash();
+ return h('div',null,u.week?h('b',null,'W'+u.week):null,h('div',{class:'sub small'},ddm(u.est_from)+' – '+ddm(u.est_to)),p.lewat&&h('span',{class:'pill r'},'lewat estimasi'));
+}
+function bayarPill(b,pendek){
+ if(!b)return null;
+ return h('span',{class:'pill '+(b.lewat_tempo?'r':b.pill),title:[b.tgl&&('tgl '+dmy(b.tgl)),b.no_bukti&&('bukti '+b.no_bukti),b.jatuh_tempo&&('jatuh tempo '+dmy(b.jatuh_tempo)),b.alasan,b.by].filter(Boolean).join(' · ')},(pendek?'':'Bayar: ')+b.label+(b.lewat_tempo?' · lewat tempo':''));
+}
+function statusCell(p){
+ var u=p.upd,bp=bayarPill(p.bayar);
+ if(!p.open)return bp?h('div',null,dash(),h('div',null,bp)):dash();
+ if(!u)return h('div',null,h('span',{class:'pill y'},'Belum ada update'),bp?h('div',{style:{marginTop:'4px'}},bp):null);
+ return h('div',null,h('span',{class:'pill b'},u.label),h('div',{class:'sub small'},'update '+dmy(u.upd_date)+(u.by?' · '+u.by:'')),bp?h('div',{style:{marginTop:'4px'}},bp):null);
+}
+
+/* ---------- layar utama ---------- */
+async function screen(){
+ var c=C(),tab=c.tab;
+ var top=h('div',{class:'row',style:{justifyContent:'space-between',alignItems:'flex-end'}},
+  h('div',null,h('h1',null,'Monitoring PO'),h('div',{class:'sub'},'Dari PR sampai barang diterima gudang. Urgent bila PO belum selesai dan sudah lebih dari batas SLA sejak dibuat (bawaan 14 hari, config PO_SLA_HARI). Data dari PR List di Google Drive (otomatis tiap jam).')),
+  h('div',{class:'row',style:{gap:'6px',flexWrap:'wrap'}},can('pomon')&&h('button',{class:'btn ghost',onclick:function(){emailJkt('','JKT');}},'Email gudang asal')));
+ var tabs=[['mon','Monitoring'],['papan','Papan tahap'],['sisa','Datang sebagian'],['pu','Pick up antar cabang'],['masuk','Barang masuk'],['lacak','Lacak PO']];
+ if(can('poimport'))tabs.push(['imp','Import'],['his','Riwayat import']);
+ if(can('gr'))tabs.push(['lama','Barang masuk tanpa PO']);
+ if(!tabs.some(function(x){return x[0]===tab;}))tab=c.tab='mon';
+ var bar=h('div',{class:'chips'},tabs.map(function(x){return h('i',{class:tab===x[0]?'on':'',onclick:function(){c.tab=x[0];render();}},x[1]);}));
+ var body=tab==='mon'?await tabMon():tab==='papan'?await tabPapan():tab==='sisa'?await tabSisa():tab==='pu'?await tabPu():tab==='masuk'?await tabMasuk():tab==='lacak'?await lacakBody():tab==='imp'?await tabImp():tab==='his'?await tabHis():await tabLama();
+ return h('div',{class:'scr'},top,bar,body);
+}
+
+function impPill(f){
+ if(!f)return null;
+ if(!f.at)return h('span',{class:'pill r'},'Belum pernah import PR List');
+ var u=f.umur||0,cls=u<=0?'g':u<=1?'y':'r',txt='Data per '+String(f.at).slice(0,16).replace('T',' ')+(u<=0?' · hari ini':' · '+u+' hari lalu');
+ return h('span',{class:'pill '+cls,title:(f.by||'')+(f.file?' · '+f.file:'')},txt);
+}
+/* ---------- Papan tahap: PO disusun per tahap, bukan per baris tabel ---------- */
+var BOARD=[
+ {k:'pr',    t:'PR belum jadi PO',  c:'#8a8574', mode:'pr'},
+ {k:'vendor',t:'Diproses vendor',   c:'#e0a800', mode:'buka'},
+ {k:'kirim', t:'Dikirim / di jalan',c:'#4C7FA8', mode:'buka'},
+ {k:'lewat', t:'Lewat estimasi',    c:'#c0392b', mode:'lewat'},
+ {k:'kurang',t:'Kurang supply',     c:'#7a4fa8', mode:'kurang'},
+ {k:'terima',t:'Baru selesai',      c:'#0B6B3A', mode:'all'}
+];
+function kolom_(p){
+ if(p.kurang_alert||p.belum_putus)return 'kurang';
+ if(p.lewat)return 'lewat';
+ if(p.stage>=4)return 'kirim';
+ return 'vendor';
+}
+function catatan_(k,p){
+ var u=p.upd;
+ if(k==='kurang')return {s:'Kurang '+fmt(p.kurang)+(p.belum_putus?' · sisa belum diputuskan':''),c:'#7a4fa8'};
+ if(k==='lewat')return {s:(u&&u.est_to?'ETA '+ddm(u.est_to)+' lewat':'Lewat estimasi'),c:'#c0392b'};
+ if(k==='kirim')return {s:(u&&u.resi?u.resi:(u?u.label:'Dalam pengiriman')),c:'#4C7FA8'};
+ if(k==='terima')return {s:p.full?'Lengkap':p.canceled?'Dibatalkan':'Closed SAP',c:p.full?'#0B6B3A':'#8a8574'};
+ return {s:(u?u.label+' · '+ddm(u.upd_date):'Belum ada update'),c:u?'':'#c0392b'};
+}
+function kartuPo_(k,p){
+ var n=catatan_(k,p);
+ return h('button',{type:'button',class:'po-card',onclick:function(){detailModal(p.po_no);}},
+  h('div',{class:'t'},p.po_no),
+  h('div',{class:'s',title:(p.item1||'')+(p.name1?' '+p.name1:'')},(p.item1||'-')+(p.n_item>1?' +'+(p.n_item-1):'')+' · '+fmt(p.rcv)+'/'+fmt(p.qty)),
+  h('div',{class:'w',style:{color:n.c||'var(--mut,#777)'}},n.s),
+  h('div',{class:'row',style:{gap:'4px',flexWrap:'wrap'}},slaPill(p,p._sla||14),p.so_no?h('span',{class:'pill k',title:p.customer||''},'SO '+p.so_no):null));
+}
+function kartuPr_(x){
+ return h('div',{class:'po-card',style:{cursor:'default'}},
+  h('div',{class:'t'},x.pr_no),
+  h('div',{class:'s',title:x.items.join(', ')},(x.items[0]||'-')+(x.n_item>1?' +'+(x.n_item-1):'')+' · '+fmt(x.qty)),
+  h('div',{class:'w',style:{color:'var(--mut,#777)'}},x.remark||'Menunggu PO'),
+  h('span',{class:'pill y',style:{alignSelf:'flex-start'}},x.umur+' hr'));
+}
+async function tabPapan(){
+ var c=C(),LIM=20;
+ var both=await Promise.all([api('po.list',{mode:'all',wh:c.wh,q:c.q}),api('po.list',{mode:'pr',wh:c.wh,q:c.q})]);
+ var r=both[0],rp=both[1],sla=r.sla;
+ var bag={pr:(rp.pr||[]).slice(),vendor:[],kirim:[],lewat:[],kurang:[],terima:[]};
+ r.rows.forEach(function(p){p._sla=sla;if(p.open)bag[kolom_(p)].push(p);else if(!p.canceled)bag.terima.push(p);});
+ bag.terima.sort(function(x,y){return String(y.po_date)<String(x.po_date)?-1:1;});
+ var whs=Object.keys(r.per_wh).sort();
+ var whChips=h('div',{class:'chips'},h('span',{class:'sub small',style:{alignSelf:'center'}},'Gudang'),
+  h('i',{class:!c.wh?'on':'',onclick:function(){c.wh='';render();}},'Semua'),
+  whs.map(function(w){return h('i',{class:c.wh===w?'on':'',title:w,onclick:function(){c.wh=w;render();}},((r.wh_nama&&r.wh_nama[w])?r.wh_nama[w]:w)+' · '+r.per_wh[w]);}));
+ var qi=h('input',{placeholder:'Cari no PO, PR, SO, customer, kode / nama item…',value:c.q||'',style:{maxWidth:'460px',flex:'1 1 260px'}});
+ qi.onkeydown=function(e){if(e.key==='Enter'){c.q=qi.value.trim();render();}};
+ var srch=h('div',{class:'row'},qi,h('button',{class:'btn y2',onclick:function(){c.q=qi.value.trim();render();}},'Cari'),c.q&&h('button',{class:'btn ghost',onclick:function(){c.q='';render();}},'Reset'));
+ var board=h('div',{class:'po-board'},BOARD.map(function(b){
+  var list=bag[b.k],lihat=function(){c.tab='mon';c.mode=b.mode;render();};
+  return h('div',{class:'po-col'},
+   h('button',{type:'button',class:'po-colh',style:{borderTopColor:b.c},onclick:lihat,title:'Lihat di tabel Monitoring'},h('span',{class:'l'},b.t),h('span',{class:'n'},fmt(list.length))),
+   list.length?list.slice(0,LIM).map(function(x){return b.k==='pr'?kartuPr_(x):kartuPo_(b.k,x);}):h('div',{class:'po-empty'},'Kosong'),
+   list.length>LIM?h('button',{type:'button',class:'po-more',onclick:lihat},'+ '+(list.length-LIM)+' lagi'):null);
+ }));
+ return h('div',{class:'col'},whChips,srch,board,
+  h('div',{class:'row',style:{gap:'8px',flexWrap:'wrap',alignItems:'center'}},impPill(r.impor),h('span',{class:'sub small'},'Ketuk kartu untuk rincian PO, ketuk judul kolom untuk melihatnya sebagai tabel. Kolom Baru selesai hanya PO yang selesai dalam 14 hari terakhir; yang lebih lama ada di Monitoring > Historis.')));
+}
+
+async function tabMon(){
+ var c=C(),r=await api('po.list',{mode:c.mode,wh:c.wh,q:c.q}),K=r.ringkas;
+ var tile=function(k,l,v,cls){return h('div',{class:'po-tile '+(cls||'')+(c.mode===k?' on':''),onclick:function(){c.mode=k;render();}},h('div',{class:'l'},l),h('div',{class:'v'},fmt(v)));};
+ var tiles=h('div',{class:'po-tiles'},
+  tile('buka','PO open',K.buka,'ok'),tile('urgent','Urgent > '+r.sla+' hari',K.urgent,K.urgent?'bad':''),tile('belum','Belum ada update',K.belum,K.belum?'warn':''),
+  tile('kurang','Barang kurang',K.kurang,K.kurang?'bad':''),tile('putus','Sisa belum diputuskan',K.putus,K.putus?'warn':''),tile('lewat','Lewat estimasi',K.lewat,K.lewat?'bad':''));
+ var whs=Object.keys(r.per_wh).sort();
+ var whChips=h('div',{class:'chips'},h('span',{class:'sub small',style:{alignSelf:'center'}},'Gudang'),
+  h('i',{class:!c.wh?'on':'',onclick:function(){c.wh='';render();}},'Semua'),
+  whs.map(function(w){return h('i',{class:c.wh===w?'on':'',title:w,onclick:function(){c.wh=w;render();}},((r.wh_nama&&r.wh_nama[w])?r.wh_nama[w]:w)+' · '+r.per_wh[w]);}));
+ var modes=h('div',{class:'chips'},h('span',{class:'sub small',style:{alignSelf:'center'}},'Tampilkan'),
+  [['buka','PO open'],['urgent','Urgent'],['belum','Belum ada update'],['kurang','Barang kurang'],['putus','Sisa belum diputuskan'],['lewat','Lewat estimasi'],['pr','PR belum jadi PO'],['all','Open + baru selesai'],['selesai','Historis ('+fmt(K.selesai||0)+')']].map(function(x){return h('i',{class:c.mode===x[0]?'on':'',onclick:function(){c.mode=x[0];render();}},x[1]);}));
+ var qi=h('input',{placeholder:'Cari no PO, PR, SO, customer, kode / nama item…',value:c.q||'',style:{maxWidth:'460px',flex:'1 1 260px'}});
+ qi.onkeydown=function(e){if(e.key==='Enter'){c.q=qi.value.trim();render();}};
+ var srch=h('div',{class:'row'},qi,h('button',{class:'btn y2',onclick:function(){c.q=qi.value.trim();render();}},'Cari'),c.q&&h('button',{class:'btn ghost',onclick:function(){c.q='';render();}},'Reset'));
+ var tb;
+ if(r.mode==='pr'){
+  tb=table([['PR'],['Gudang'],['Tanggal PR'],['Umur',1],['Keterangan'],['Item',1],['Qty',1]],r.pr.map(function(x){
+   return h('tr',null,h('td',null,h('b',null,x.pr_no),h('div',{class:'sub small'},x.sap_by||'')),h('td',null,x.wh||'-'),h('td',null,dmy(x.pr_date)),
+    h('td',{class:'num'},h('span',{class:'pill '+(x.umur>r.sla?'r':'y')},x.umur+' hr')),h('td',null,x.remark||'-',x.items.length?h('div',{class:'sub small'},x.items.join(', ')):null),h('td',{class:'num'},x.n_item),h('td',{class:'num'},fmt(x.qty)));}),
+   {empty:'Tidak ada PR yang menunggu PO'});
+ }else{
+  tb=table([['PO'],['Gudang'],['Umur'],['Tahap'],['Status purchasing'],['Estimasi'],['Penerimaan']],r.rows.map(function(p){
+   return h('tr',{class:'click',onclick:function(){detailModal(p.po_no);}},
+    h('td',null,h('b',null,p.po_no),h('div',{class:'sub small'},dmy(p.po_date)+' · '+p.n_item+' item'),h('div',{class:'sub small'},(p.item1||'')+(p.n_item>1?' +'+(p.n_item-1):''))),
+    h('td',null,p.wh||'-'),h('td',null,slaPill(p,r.sla)),h('td',null,stageBar(p.stage,r.stage),h('div',{class:'sub small'},r.stage[p.stage-1])),
+    h('td',null,statusCell(p)),h('td',null,estCell(p)),h('td',null,supplyCell(p)));}),
+   {empty:'Tidak ada PO pada tampilan ini'+(c.q?' untuk “'+c.q+'”':'')});
+ }
+ var note=r.total>(r.mode==='pr'?r.pr.length:r.rows.length)&&h('div',{class:'sub small'},'Menampilkan sebagian dari '+r.total+'. Persempit dengan pencarian.');
+ var histNote=r.mode==='selesai'?h('div',{class:'pill k',style:{alignSelf:'flex-start'}},'Historis: PO yang sudah diterima penuh, ditutup di SAP, atau dibatalkan. Tidak tampil di tampilan harian bila tidak ada aktivitas lebih dari '+(r.hist_hari||14)+' hari.'):null;
+ return h('div',{class:'col'},tiles,whChips,modes,histNote,srch,h('div',{class:'card po-wrap',style:{padding:0}},tb),note,
+  h('div',{class:'row',style:{gap:'8px',flexWrap:'wrap',alignItems:'center'}},impPill(r.impor),h('span',{class:'sub small'},'Data mulai '+dmy(r.dari)+'. Hari ini '+dmy(r.today)+'. Qty diterima dihitung dari No PO pada GIR, IT masuk, dan Return.')));
+}
+
+/* ---------- email follow-up ke WH Jakarta ---------- */
+async function emailJkt(poNo,asal0,whs0){
+ var sem=h('input',{type:'checkbox'}),cat=h('textarea',{placeholder:'Catatan tambahan di awal email (opsional)',style:{minHeight:'54px'}});
+ var toIn=h('input',{placeholder:'email tim gudang asal, pisah koma'}),ccIn=h('input',{placeholder:'CC (opsional)'});
+ var box=h('div',{class:'col'}),last=null;
+ var whs=whs0||[];if(!whs.length){try{whs=(await cached('po.whs')).whs||[];}catch(e){whs=[];}}
+ var asalSel=h('select',null,h('option',{value:'JKT'},'WHS Jakarta'),whs.map(function(w){return h('option',{value:w.code},(w.name||w.code)+' ('+w.code+')');}));
+ asalSel.value=asal0||'JKT';
+ asalSel.onchange=function(){toIn.value='';ccIn.value='';gen();};
+ async function gen(){
+  box.replaceChildren(h('div',{class:'sub'},'Menyusun…'));
+  try{
+   var r=await api('po.email',{po_no:poNo||'',semua:sem.checked,catatan:cat.value,asal:asalSel.value});last=r;
+   if(!toIn.value)toIn.value=r.to||'';if(!ccIn.value)ccIn.value=r.cc||'';
+   var sub=h('input',{value:r.subject,readonly:true,style:{flex:'1',minWidth:'0'},onclick:function(e){e.target.select();}});
+   var pv=h('div',{style:{border:'1px solid var(--bd)',borderRadius:'8px',padding:'12px',background:'#fff',color:'#111',maxHeight:'44vh',overflow:'auto'}});pv.innerHTML=r.html;
+   box.replaceChildren(
+    h('div',{class:'row',style:{gap:'6px',flexWrap:'wrap'}},h('span',{class:'pill b'},r.n+' PO'),h('span',{class:'pill r'},r.n_item+' item kurang'),h('span',{class:'pill k'},fmt(r.qty)+' unit')),
+    h('div',{class:'form'},field('Kepada',toIn),field('CC',ccIn)),
+    h('div',{class:'col',style:{gap:'4px'}},h('b',{class:'small'},'Subjek'),h('div',{class:'row',style:{flexWrap:'nowrap'}},sub,h('button',{class:'btn sm',onclick:async function(){await copyTxt(r.subject);toast('Subjek disalin');}},'Salin'))),
+    h('div',{class:'row'},h('button',{class:'btn sm',onclick:async function(){var ok=await copyRich(r.html,r.text,pv);toast(ok?'Email disalin, tinggal tempel':'Gagal menyalin, blok isi di bawah lalu Ctrl+C',!ok);}},'Salin email (format tabel)'),
+     h('button',{class:'btn sm ghost',onclick:async function(){await copyTxt(r.text);toast('Teks biasa disalin');}},'Salin teks biasa'),
+     h('button',{class:'btn y2',onclick:function(e){act(e.target,async function(){
+      if(!toIn.value.trim())throw new Error('Isi alamat email tujuan dulu');
+      var z=await api('po.emailKirim',{po_no:poNo||'',semua:sem.checked,catatan:cat.value,to:toIn.value,cc:ccIn.value,asal:asalSel.value});
+      toast('Email terkirim ke '+z.to+' · '+z.n_item+' item');});}},'Kirim sekarang')),
+    h('div',{class:'sub small'},'Pratinjau bisa digeser ke kanan untuk melihat kolom Qty, Kurang, GI/IT asal dan ETA.'+(r.to?'':' Alamat email '+r.asal_nama+' belum disimpan: isi config EMAIL_WH_'+r.asal+' supaya terisi otomatis.')),pv);
+  }catch(e){box.replaceChildren(h('div',{class:'warn'},e.message||String(e)));}
+ }
+ modal('Email follow up ke gudang asal',h('div',{class:'col'},
+  h('div',{class:'sub'},'Untuk PO yang barangnya dipenuhi dari WHS Jakarta atau gudang cabang lain tapi belum lengkap. Salin lalu tempel ke email, atau kirim langsung dari aplikasi.'),
+  field('Gudang asal',asalSel),
+  poNo?h('div',{class:'sub small'},'PO '+poNo):h('label',{class:'row',style:{gap:'8px'}},sem,h('span',null,'Sertakan semua PO kurang (bukan hanya yang sumbernya gudang ini)')),
+  cat,h('div',null,h('button',{class:'btn',onclick:gen},'Susun ulang')),box));
+ gen();
+}
+
+/* ---------- detail PO ---------- */
+function trkTime(t){t=String(t||'');return t.length>10?dmy(t.slice(0,10))+' '+t.slice(11,16):t?dmy(t):'';}
+function trkBlock(d){
+ if(!d.so_no)return null;
+ if(!d.trk||!d.trk.length)return h('div',{class:'po-sep'},h('b',null,'Lanjut ke customer · SO '+d.so_no),h('div',{class:'sub small'},'SO ini belum ada di WMS (belum diinput / gudang lain). Begitu SO dan DO-nya dibuat, alurnya tersambung otomatis di sini.'));
+ var n0=d.steps.length;
+ return h('div',null,d.trk.map(function(t){
+  var hd=t.kind==='DO'?'DO '+t.doc_no+' · SO '+t.so_no:'SO '+t.so_no+' · belum ada DO';
+  var goBtn=d.can_trk&&t.wh===d.wh_now&&h('button',{class:'btn sm ghost',style:{marginLeft:'8px'},onclick:function(){try{S.cache.rsSel=t.doc_id?{doc_id:t.doc_id}:{so_no:t.so_no};store.set('wms_salesview2','resi');document.querySelectorAll('.modal').forEach(function(m){m.remove();});go('sales');}catch(e){toast(e.message,true);}}},'Buka tracking');
+  return h('div',null,h('div',{class:'po-sep'},h('b',null,'Lanjut ke customer'),' · '+hd+(t.wh&&t.wh!==d.wh_now?' · gudang '+t.wh:''),goBtn,h('div',{class:'sub small'},'Posisi sekarang: '+t.label)),
+   h('div',{class:'po-steps'},t.steps.map(function(s,i){var now=!s.done&&(i===0||t.steps[i-1].done);
+    return h('div',{class:'po-step '+(s.done?'d':s.skipped?'k':now?'n':'o')},h('div',{class:'dot'},s.done?'✓':''),h('div',null,h('div',{class:'t'},s.label),h('div',{class:'s'},s.done?[trkTime(s.at),s.by,s.note].filter(Boolean).join(' · '):s.skipped?'tidak tercatat':(now?'menunggu':''))));})));
+ }));
+}
+async function detailModal(no){
+ var d;try{d=await api('po.detail',{po_no:no});}catch(e){toast(e.message,true);return;}
+ var body=h('div',{class:'col'});
+ var puBox=h('div',{class:'col',style:{gap:'6px',marginTop:'10px'}});
+ api('pu.list',{po_no:no,status:'SEMUA'}).then(function(r){
+  if(!r.rows.length)return;
+  puBox.replaceChildren(h('h2',{style:{marginBottom:'2px'}},'Pick up antar cabang'),r.rows.map(function(x){return puKartu(x,r,function(){m.close();detailModal(no);},true);}));
+ }).catch(function(){});
+ var m=modal('PO '+d.po_no,body);
+ function paint(){
+  body.replaceChildren(
+   h('div',{class:'row',style:{gap:'8px',flexWrap:'wrap'}},slaPill(d,d.sla||14),h('span',{class:'pill k'},d.wh||'-'),d.pr_no&&h('span',{class:'pill k'},'PR '+d.pr_no),d.so_no&&h('span',{class:'pill k'},'SO '+d.so_no),
+    d.kurang_alert&&h('span',{class:'pill r'},'Barang kurang '+fmt(d.kurang)),d.full&&h('span',{class:'pill g'},'Full supply'),
+    bayarPill(d.bayar)||(d.bayar_hist?h('span',{class:'pill k'},'Bayar: belum ada info Finance'):null)),
+   h('div',{class:'sub'},'Dibuat '+dmy(d.po_date)+' · umur '+d.umur+' hari'+(d.customer?' · '+d.customer:'')+(d.sap_by?' · PR oleh '+d.sap_by:'')),
+   d.pr_remark&&h('div',{class:'sub small'},'Keterangan PR: '+d.pr_remark),
+   (d.sumber_label||d.eta||d.resi_no)&&h('div',{class:'row',style:{gap:'6px',flexWrap:'wrap'}},
+    d.sumber_label&&h('span',{class:'pill b'},'Sumber: '+d.sumber_label),
+    d.eta&&h('span',{class:'pill '+(d.lewat?'r':'k')},'ETA '+dmy(d.eta)),
+    d.resi_no&&h('span',{class:'pill k'},'Resi '+d.resi_no),
+    (d.ship&&d.ship[0]&&d.ship[0].inb_no)&&h('span',{class:'pill g'},'Inbound '+d.ship[0].inb_no),
+    (d.ship&&d.ship[0]&&d.ship[0].kendala)&&h('span',{class:'pill r'},d.ship[0].kendala)),
+   d.belum_putus&&h('div',{class:'pill y'},'Sisa belum diputuskan: purchasing perlu pilih menyusul atau dibatalkan'),
+   (d.sisa&&d.sisa.length)&&h('details',null,h('summary',{class:'sub small'},'Keputusan sisa supply ('+d.sisa.length+')'),
+    h('div',{class:'po-pre'},d.sisa.map(function(z){return h('div',null,z.item+' · dikirim '+fmt(z.qty_kirim)+(z.sisa>0?' · sisa '+fmt(z.sisa):'')+(z.aksi==='SUSUL'?' · menyusul'+(z.week?' W'+z.week+' ('+ddm(z.est_from)+'–'+ddm(z.est_to)+')':''):z.aksi==='BATAL'?' · dibatalkan · '+z.alasan:'')+' · '+(z.by||''));}))),
+   h('div',{class:'po-two'},
+    h('div',null,h('h2',null,'Alur'),h('div',{class:'po-steps'},d.steps.map(function(s,i){
+     return h('div',{class:'po-step '+(s.done?'d':s.now?'n':'o')},h('div',{class:'dot'},s.done?'✓':''),h('div',null,h('div',{class:'t'},s.label),h('div',{class:'s'},[s.at?dmy(s.at):'',s.info].filter(Boolean).join(' · ')||(s.now?'sedang di tahap ini':'')) ));})),trkBlock(d)),
+    h('div',null,h('h2',null,'Riwayat update purchasing'),
+     d.upds.length?h('div',{class:'col',style:{gap:'6px'}},d.upds.map(function(u){return h('div',{class:'card',style:{padding:'8px 10px'}},h('div',null,h('b',null,dmy(u.upd_date)),' ',h('span',{class:'pill b'},u.label),u.week?h('span',{class:'pill k'},'W'+u.week+' · '+ddm(u.est_from)+'–'+ddm(u.est_to)):null),
+      (u.resi||u.note)&&h('div',{class:'sub small'},[u.resi&&'Resi '+u.resi,u.note].filter(Boolean).join(' · ')),h('div',{class:'sub small'},u.by||''));})):h('div',{class:'sub'},'Belum ada update dari purchasing.'),
+     h('div',{class:'row',style:{marginTop:'8px',gap:'6px',flexWrap:'wrap'}},
+      d.can_upd&&d.open&&h('button',{class:'btn y2',onclick:function(){updModal(d,function(){m.close();detailModal(no);render();});}},'Update status'),
+      h('button',{class:'btn ghost',onclick:function(){m.close();S.cache.lacak={q:d.po_no,po:d.po_no};C().tab='lacak';render();}},'Lacak sampai customer'),
+      d.open&&d.kurang>0&&h('button',{class:'btn ghost',onclick:function(){emailJkt(d.po_no,d.src_wh||'JKT',d.whs);}},'Email gudang asal'),
+      d.open&&h('button',{class:'btn ghost',onclick:function(){puMinta({po_no:d.po_no,barang:d.items.filter(function(i){return i.kurang>0;}).map(function(i){return i.item+' '+fmt(i.kurang)+' '+(i.uom||'');}).join(', '),whs:d.whs,wh:d.wh},function(){m.close();detailModal(no);});}},'Minta pick up')),
+     puBox)),
+   h('h2',null,'Barang di PO'),
+   h('div',{class:'po-wrap'},table([['Kode item'],['Deskripsi'],['Qty PO',1],['Diterima',1],['Kurang',1]],d.items.map(function(i){
+    return h('tr',null,h('td',null,h('b',null,i.item)),h('td',null,i.name),h('td',{class:'num'},fmt(i.qty)+' '+(i.uom||'')),h('td',{class:'num'},fmt(i.rcv)),h('td',{class:'num'},i.kurang>0?(i.rcv>0?h('span',{class:'pill r'},fmt(i.kurang)):fmt(i.kurang)):h('span',{class:'pill g'},'OK')));}))),
+   (d.bayar_hist&&(d.bayar_hist.length||d.can_bayar))?h('div',null,h('div',{class:'row',style:{justifyContent:'space-between',alignItems:'center',gap:'8px',flexWrap:'wrap'}},h('h2',{style:{margin:0}},'Pembayaran vendor (Finance)'),
+     d.can_bayar&&h('button',{class:'btn sm y2',onclick:function(){bayarModal({po_no:d.po_no,bayar:d.bayar},function(){m.close();detailModal(no);});}},'Update pembayaran')),
+    d.bayar_hist.length?h('div',{class:'po-pre'},d.bayar_hist.map(function(b){return h('div',null,dmy(String(b.at).slice(0,10))+' · ',h('b',null,b.label),[b.tgl&&(' · tgl bayar '+dmy(b.tgl)),b.jumlah?' · '+fmt(b.jumlah):'',b.no_bukti&&(' · bukti '+b.no_bukti),b.jatuh_tempo&&b.status!=='LUNAS'?' · jatuh tempo '+dmy(b.jatuh_tempo):'',b.alasan&&(' · '+b.alasan),b.note&&(' · '+b.note),' · '+(b.by||'')].filter(Boolean).join(''));}))
+     :h('div',{class:'sub small'},'Finance belum mengisi status pembayaran PO ini.')):null,
+   h('h2',null,'Penerimaan (dokumen masuk dengan No PO ini)'),
+   d.rcv.length?h('div',{class:'po-wrap'},table([['Dokumen'],['Item'],['Qty',1],['Tanggal'],['Oleh'],['']],d.rcv.map(function(r){
+    return h('tr',null,h('td',null,h('b',null,r.doc_no),h('div',{class:'sub small'},r.jenis||'GIR')),h('td',null,r.item),h('td',{class:'num'},fmt(r.qty)),h('td',null,dmy(String(r.at).slice(0,10))),h('td',null,r.by||''),
+     h('td',null,d.can_gr&&h('button',{class:'btn sm ghost',title:'Lepas dari PO ini',onclick:function(e){act(e.target,async function(){await api('po.unlink',{doc_id:r.doc_id,po_no:d.po_no});toast('GIR '+r.doc_no+' dilepas dari PO');m.close();detailModal(no);render();});}},'Lepas')));}))):h('div',{class:'sub'},'Belum ada dokumen masuk dengan No PO ini.')
+  );
+ }
+ paint();
+}
+
+/* ---------- update purchasing ---------- */
+function updModal(d,done){
+ var SRC=d.src||{VENDOR:'Vendor',ECOM:'E-commerce',JKT:'WH Jakarta',WH:'Gudang lain'},STS=d.st_src||{};
+ var cur={sumber:d.sumber||'',status:(d.upd&&d.upd.status)||'',src_wh:d.src_wh&&d.src_wh!=='JKT'?d.src_wh:''};
+ var whSel=h('select',null,h('option',{value:''},'Pilih gudang asal…'),(d.whs||[]).filter(function(w){return w.code!==d.wh;}).map(function(w){return h('option',{value:w.code},(w.name||w.code)+' ('+w.code+')');}));
+ whSel.value=cur.src_wh;whSel.onchange=function(){cur.src_wh=whSel.value;};
+ var dt=dateIn(),wk=h('select',null,h('option',{value:''},'Tanpa estimasi')),hint=h('div',{class:'sub small'},'');
+ for(var i=1;i<=8;i++)wk.append(h('option',{value:i},'W'+i));
+ if(d.upd&&d.upd.week)wk.value=d.upd.week;
+ var eta=dateIn();eta.value='';var rs=h('input',{placeholder:'No resi'}),cr=h('input',{placeholder:'Ekspedisi'}),kl=h('input',{inputmode:'numeric',placeholder:'Koli'}),br=h('input',{inputmode:'decimal',placeholder:'kg'});
+ var ono=h('input',{placeholder:'No order e-commerce'}),tko=h('input',{placeholder:'Nama toko'}),gjk=h('input',{inputmode:'numeric',placeholder:'No GI / IT dari gudang asal'});
+ var ken=h('select',null,h('option',{value:''},'Pilih alasan…'),(d.kendala_opt||[]).map(function(x){return h('option',{value:x},x);}));
+ var nt=h('input',{placeholder:'Catatan untuk gudang (opsional)'});
+ var inb=h('input',{type:'checkbox'});inb.checked=true;
+ var stBox=h('div',{class:'chips'}),srcBox=h('div',{class:'row',style:{gap:'6px',flexWrap:'wrap'}}),shipBox=h('div',{class:'col'}),itBox=h('div',{class:'col'});
+ var rows=[],itWrap=h('div',{class:'col',style:{gap:'4px'}},h('div',{class:'pkh',style:{margin:'4px 0 0'}},'4 · Qty dikirim per item & keputusan sisa'),itBox);
+ function paintSrc(){
+  srcBox.replaceChildren(...Object.keys(SRC).map(function(k){
+   return h('button',{class:'btn '+(cur.sumber===k?'y2':'ghost'),onclick:function(){cur.sumber=k;if(cur.status&&(STS[k]||[]).indexOf(cur.status)<0)cur.status='';paintSrc();paintSt();paintShip();}},SRC[k]);
+  }));
+ }
+ function paintSt(){
+  var list=STS[cur.sumber]||Object.keys(d.st);
+  stBox.replaceChildren(...list.map(function(k){
+   return h('i',{class:cur.status===k?'on':'',onclick:function(){cur.status=k;paintSt();paintShip();}},d.st[k]||k);
+  }));
+ }
+ function paintShip(){
+  var kirim=cur.status==='DIKIRIM',jkt=cur.sumber==='JKT',gl=cur.sumber==='WH',ecom=cur.sumber==='ECOM',tunda=cur.status==='TERTUNDA',batal=cur.status==='BATAL';
+  var jalan=['DIKIRIM','SELLER','SIAP','WH_SIAP','WHS_JKT','ALOKASI','WH_ALOKASI'].indexOf(cur.status)>=0;
+  var kids=[];
+  if(!cur.status){shipBox.replaceChildren(h('div',{class:'sub small'},'Pilih sumber dan status dulu, kolom yang perlu diisi akan muncul.'));itWrap.style.display='none';return;}
+  /* asal barang: selalu tampil sesuai sumber, bukan hanya saat dikirim */
+  if(gl)kids.push(h('div',{class:'form'},field('Gudang asal (wajib)',whSel),field('No GI / IT dari gudang asal',gjk)));
+  if(jkt&&jalan)kids.push(field('No GIR / IT Jakarta',gjk));
+  if(ecom)kids.push(h('div',{class:'form'},field('No order e-commerce',ono),field('Nama toko',tko)));
+  if(!batal)kids.push(h('div',{class:'form'},field('Tanggal update',dt),field('Estimasi tiba: tanggal',eta),field('atau week',wk)),hint);
+  else kids.push(field('Tanggal update',dt));
+  if(kirim||cur.status==='SELLER')kids.push(h('div',{class:'card col',style:{padding:'12px',gap:'6px'}},
+    h('b',null,'Pengiriman'+(kirim?' · isi resi bila ada':'')),
+    h('div',{class:'form'},field('Ekspedisi',cr),field('No resi',rs),field('Koli',kl),field('Berat (kg)',br)),
+    kirim?h('label',{class:'row',style:{gap:'8px'}},inb,h('span',null,'Buat draft Inbound di gudang '+(d.wh||''))):null));
+  if(tunda||batal)kids.push(field(batal?'Alasan dibatalkan':'Alasan kendala',ken));
+  kids.push(field('Catatan',nt));
+  shipBox.replaceChildren(...kids.filter(Boolean));
+  /* qty per item hanya relevan saat barang dikirim / sebagian; selain itu disembunyikan */
+  itWrap.style.display=kirim||cur.status==='SELLER'||(d.sisa&&d.sisa.length)?'':'none';
+ }
+ function paintItems(){
+  rows=[];
+  var head=[['Kode item'],['Qty PO',1],['Dikirim',1],['Sisa / keputusan']];
+  var body=(d.items||[]).map(function(i){
+   var old=(d.sisa||[]).filter(function(z){return z.item===i.item;})[0]||{};
+   var q=h('input',{inputmode:'decimal',value:old.qty_kirim||'',style:{width:'70px'}});
+   var sisaTxt=h('span',{class:'sub small'},''),aksi={v:old.aksi||'',week:old.week||'',alasan:old.alasan||''};
+   var wSel=h('select',null,h('option',{value:''},'Week'),[1,2,3,4,5,6,7,8].map(function(n){return h('option',{value:n},'W'+n);}));
+   if(aksi.week)wSel.value=aksi.week;
+   var alIn=h('select',null,h('option',{value:''},'Alasan…'),(d.kendala_opt||[]).map(function(x){return h('option',{value:x},x);}));
+   if(aksi.alasan)alIn.value=aksi.alasan;
+   var btns=h('div',{class:'row',style:{gap:'4px',flexWrap:'wrap'}}),extra=h('div',null);
+   function paintBtn(){
+    btns.replaceChildren(
+     h('button',{class:'btn sm '+(aksi.v==='SUSUL'?'y2':'ghost'),onclick:function(){aksi.v=aksi.v==='SUSUL'?'':'SUSUL';paintBtn();}},'Menyusul'),
+     h('button',{class:'btn sm '+(aksi.v==='BATAL'?'y2':'ghost'),onclick:function(){aksi.v=aksi.v==='BATAL'?'':'BATAL';paintBtn();}},'Dibatalkan'));
+    extra.replaceChildren(aksi.v==='SUSUL'?wSel:aksi.v==='BATAL'?alIn:'');
+   }
+   function sisa(){var v=num(q.value),ss=Math.max(i.qty-v,0);sisaTxt.textContent=v?(ss>0?'sisa '+fmt(ss):'lengkap'):'';if(!v||ss<=0){btns.style.display='none';extra.style.display='none';}else{btns.style.display='';extra.style.display='';}}
+   q.oninput=sisa;paintBtn();sisa();
+   rows.push({item:i.item,q:q,aksi:aksi,w:wSel,al:alIn});
+   return h('tr',null,h('td',null,h('b',null,i.item),h('div',{class:'sub small'},i.name||'')),h('td',{class:'num'},fmt(i.qty)+' '+(i.uom||'')),h('td',null,q),
+    h('td',null,sisaTxt,btns,extra));
+  });
+  itBox.replaceChildren(h('div',{class:'po-wrap'},table(head,body)),h('div',{class:'sub small'},'Isi qty yang benar-benar dikirim. Sisa yang dibatalkan wajib alasan; PO bisa ditutup walau kurang dan tercatat siapa yang memutuskan.'));
+ }
+ function num(v){return Math.round((parseFloat(String(v).replace(',','.'))||0)*1000)/1000;}
+ function sync(){var r=wk.value?weekRange(dt.value,+wk.value):null;hint.textContent=r?'Estimasi tiba: '+dmy(r.from)+' s/d '+dmy(r.to)+' (W1 = blok tanggal yang memuat tanggal update; blok = 1–10, 11–20, 21–akhir bulan)':'';}
+ wk.onchange=sync;dt.onchange=sync;sync();
+ paintSrc();paintSt();paintShip();paintItems();
+ var m=modal('Update PO '+d.po_no,h('div',{class:'col'},
+  h('div',{class:'pkh',style:{margin:0}},'1 · Sumber barang'),srcBox,
+  h('div',{class:'pkh',style:{margin:'4px 0 0'}},'2 · Posisi sekarang'),stBox,
+  h('div',{class:'pkh',style:{margin:'4px 0 0'}},'3 · Detail'),shipBox,
+  itWrap,
+  h('div',{style:{position:'sticky',bottom:'0',background:'var(--card,#fff)',padding:'10px 0 2px',borderTop:'1px solid var(--bd,#e5e5e5)',display:'flex',justifyContent:'flex-end',gap:'8px'}},
+  h('button',{class:'btn y2',onclick:function(e){act(e.target,async function(){
+   if(!cur.status)throw new Error('Pilih status dulu');
+   if(cur.sumber==='WH'&&!whSel.value)throw new Error('Pilih gudang asal dulu');
+   if(cur.status==='BATAL'&&!ken.value&&!nt.value.trim())throw new Error('Isi alasan dibatalkan');
+   var items=rows.filter(function(r){return r.q.value!==''||r.aksi.v;}).map(function(r){
+    return {item:r.item,qty_kirim:num(r.q.value),aksi:r.aksi.v,week:r.aksi.v==='SUSUL'?r.w.value:'',alasan:r.aksi.v==='BATAL'?r.al.value:''};});
+   var r2=await api('po.upd',{po_no:d.po_no,upd_date:dt.value,status:cur.status,week:wk.value,resi:rs.value,note:nt.value,
+    sumber:cur.sumber,src_wh:cur.sumber==='WH'?whSel.value:'',eta:eta.value,carrier:cr.value,koli:kl.value,berat:br.value,order_no:ono.value,toko:cur.sumber==='WH'?whSel.value:tko.value,gir_jkt:gjk.value,kendala:ken.value,
+    items:items,inbound:inb.checked});
+   toast('Update PO '+d.po_no+' tersimpan'+(r2.est_to?' · estimasi s/d '+dmy(r2.est_to):'')+(r2.inbound?' · draft Inbound '+r2.inbound:''));
+   m.close();done&&done();});}},'Simpan update'))));
+}
+
+/* ---------- import Excel ---------- */
+var XL=null;
+function loadXlsx(){
+ if(window.XLSX)return Promise.resolve(window.XLSX);
+ return XL||(XL=new Promise(function(ok,no){var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=function(){ok(window.XLSX);};s.onerror=function(){XL=null;no(new Error('Pembaca Excel gagal dimuat. Pakai tab “Tempel isi sheet” di bawah.'));};document.head.append(s);}));
+}
+function cellOut(v){
+ if(v instanceof Date){var d=new Date(v.getTime()+43200000);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+ return v==null?'':v;
+}
+async function readFile(f){
+ var X=await loadXlsx(),buf=await f.arrayBuffer(),wb=X.read(buf,{type:'array',cellDates:true,cellStyles:false,sheetStubs:false});
+ return wb.SheetNames.map(function(n){
+  var ws=wb.Sheets[n];if(!ws||!ws['!ref'])return {name:n,rows:[]};
+  // sheet PR List sering terformat sampai baris 1.048.576: potong ke sel terakhir yang benar-benar berisi
+  var R=X.utils.decode_range(ws['!ref']),mr=-1,mc=-1;
+  Object.keys(ws).forEach(function(k){if(k[0]==='!')return;var c=ws[k];if(!c||c.v==null||c.v==='')return;var a=X.utils.decode_cell(k);if(a.r>mr)mr=a.r;if(a.c>mc)mc=a.c;});
+  if(mr<0)return {name:n,rows:[]};
+  R.e.r=Math.min(R.e.r,mr);R.e.c=Math.min(R.e.c,mc);ws['!ref']=X.utils.encode_range(R);
+  var rows=X.utils.sheet_to_json(ws,{header:1,raw:true,defval:'',blankrows:true});
+  return {name:n,rows:rows.map(function(r){return r.some(function(v){return v!==''&&v!=null;})?r.map(cellOut):[];})};
+ }).filter(function(s){return s.rows.length>1;});
+}
+async function tabImp(){
+ var c=C(),S0=c.imp=c.imp||{sheets:null,file:'',lama:false,res:null,text:''};
+ var fi=h('input',{type:'file',accept:'.xlsx,.xlsm,.xls,.csv'});
+ var out=h('div',{class:'col'});
+ var lama=h('input',{type:'checkbox'});lama.checked=!!S0.lama;
+ async function run(dry,btn){
+  await act(btn,async function(){
+   var args;
+   if(dry){args={dry:true,lama:lama.checked,file:S0.file};if(S0.sheets)args.sheets=S0.sheets;else{args.text=S0.text;args.sheet=S0.sheet||'';}}
+   else{if(!S0.last){S0.res=null;paint();throw new Error('Data hasil cek sudah tidak ada. Pilih file Excel lagi lalu cek ulang.');}args=Object.assign({},S0.last,{dry:false,lama:lama.checked});}
+   var r=await api('po.import',args);S0.lama=lama.checked;
+   if(dry){S0.res=r;S0.last=args;paint();}else{S0.res=null;S0.last=null;S0.sheets=null;S0.text='';S0.done=r;toast('Impor selesai · baru '+r.baru+' · berubah '+r.ubah+' · sama '+r.sama+(r.auto_n?' · GIR lama tersambung otomatis '+r.auto_n:''));render();}
+  });
+ }
+ function lst(title,arr,fn,tot){
+  if(!arr||!arr.length)return null;
+  return h('details',null,h('summary',null,title+' ('+(tot==null?arr.length:tot)+')'),h('div',{class:'po-pre'},arr.map(function(x){return h('div',null,fn(x));})));
+ }
+ function paint(){
+  var r=S0.res;
+  if(!r){out.replaceChildren(S0.done?h('div',{class:'card'},h('b',null,'Impor terakhir: '),'baru '+S0.done.baru+', berubah '+S0.done.ubah+', sama '+S0.done.sama+', dicek '+S0.done.cek+', hilang dari file '+S0.done.hilang+'.',S0.done.auto&&Object.keys(S0.done.auto).length?h('div',{class:'sub small'},'GIR lama tersambung otomatis ke PO: '+Object.keys(S0.done.auto).map(function(k){return k+' '+S0.done.auto[k];}).join(' · ')+'. Sisanya (perlu dipilih) ada di tab GIR lama.'):null):'');return;}
+  out.replaceChildren(h('div',{class:'card col'},h('h2',null,'Hasil pengecekan (belum disimpan)'),
+   h('div',{class:'sub'},'File berisi '+fmt(r.total_file)+' baris. Diambil mulai '+dmy(r.dari)+': '+fmt(r.masuk)+' baris, '+fmt(r.di_luar)+' baris di luar periode dilewati.'),
+   h('div',{class:'po-tiles'},
+    [['Baru ditambah',r.baru,'ok'],['Berubah (hanya update)',r.ubah,r.ubah?'warn':''],['Sama (dilewati)',r.sama,''],['Perlu dicek',r.cek,r.cek?'bad':''],['Tidak ada di file',r.hilang,r.hilang?'warn':'']].map(function(x){return h('div',{class:'po-tile '+x[2],style:{cursor:'default'}},h('div',{class:'l'},x[0]),h('div',{class:'v'},fmt(x[1])));})),
+   (r.warn||[]).map(function(w){return h('div',{class:'pill y'},w);}),
+   lst('Contoh data baru',r.pv_baru,function(x){return [x.po_no||('PR '+x.pr_no),x.item,x.wh,'qty '+fmt(x.qty)].join(' · ');},r.baru),
+   lst('Data berubah',r.pv_ubah,function(x){return (x.po_no||('PR '+x.pr_no))+' · '+x.item+' → '+x.ubah.map(function(u){return u.f+': '+u.dari+' → '+u.ke;}).join('; ');},r.ubah),
+   lst('Perlu dicek',r.pv_cek,function(x){return x.sheet+' baris '+x.row+' · '+(x.po_no||x.pr_no||'')+' · '+x.item+' — '+x.why;},r.cek),
+   lst('Tidak ada di file ini',r.pv_hilang,function(x){return (x.po_no||('PR '+x.pr_no))+' · '+x.item;},r.hilang),
+   h('div',{class:'row'},h('button',{class:'btn y2',disabled:!(r.baru||r.ubah),onclick:function(e){run(false,e.target);}},'Simpan hasil impor'),h('button',{class:'btn ghost',onclick:function(){S0.res=null;paint();}},'Batal'))));
+ }
+ fi.onchange=function(){
+  cekFile(null);
+ };
+ function busy(t){out.replaceChildren(h('div',{class:'card'},h('b',null,t),h('div',{class:'sub small'},'File besar bisa makan 10–30 detik. Jangan tutup atau pindah layar dulu.')));}
+ async function cekFile(btn){
+  var f=fi.files[0];if(!f){toast('Pilih file Excel PR List dulu (tombol Choose File).',true);return;}
+  S0.file=f.name;S0.res=null;S0.last=null;S0.done=null;if(btn)btn.disabled=true;
+  try{
+   busy('Membaca '+f.name+'…');await new Promise(function(r){setTimeout(r,30);});
+   if(/\.csv$/i.test(f.name)){S0.sheets=null;S0.text=await f.text();}else{S0.sheets=await readFile(f);S0.text='';}
+   busy('Mengecek '+fmt(S0.sheets?S0.sheets.reduce(function(n,x){return n+x.rows.length;},0):0)+' baris ke server…');
+   await run(true,null);
+   if(!S0.res)paint();
+  }catch(e){out.replaceChildren(h('div',{class:'card'},h('b',null,'Gagal membaca file: '),String(e&&e.message||e)));}
+  finally{if(btn)btn.disabled=false;}
+ }
+ var shSel=h('select',null,[['','Asal sheet: (tidak tahu)'],['Balikpapan','Sheet Balikpapan'],['Banjarbaru','Sheet Banjarbaru']].map(function(x){return h('option',{value:x[0]},x[1]);}));
+ var ta=h('textarea',{placeholder:'Alternatif: tempel isi sheet dari Excel (termasuk baris judul kolom)',style:{minHeight:'70px'}});
+ var drop=h('div',{class:'card col'},h('h2',null,'Impor Excel PR List'),
+  h('div',{class:'sub'},'Pilih file PR_LIST (sheet Balikpapan / Banjarbaru). Impor bisa diulang kapan saja: data yang sama dilewati, yang berubah hanya diperbarui, yang baru ditambah. Update dari purchasing dan qty diterima tidak pernah tertimpa. Diambil mulai tanggal PO / PR yang diatur di config PO_DARI. Setelah disimpan, GIR lama di WBJ21 dan WB11 yang item + qty-nya cocok pasti dengan satu PO langsung disambung otomatis.'),
+  h('div',{class:'po-drop'},h('div',{class:'row',style:{gap:'8px',flexWrap:'wrap',alignItems:'center'}},fi,h('button',{class:'btn y2',onclick:function(e){cekFile(e.target);}},'Cek file')),h('div',{class:'sub small',style:{marginTop:'6px'}},(S0.file&&S0.file!=='tempel'?'File terakhir: '+S0.file+' · ':'')+'Pilih file → hasil cek muncul di bawah → klik Simpan hasil impor.')),
+  h('label',{class:'row',style:{gap:'8px'}},lama,h('span',null,'Sertakan PO lama yang masih Open (sebelum periode), supaya ikut dimonitor')),
+  h('details',null,h('summary',null,'Alternatif tanpa file: tempel isi sheet'),shSel,ta,h('div',{style:{marginTop:'6px'}},h('button',{class:'btn',onclick:function(e){if(ta.value.trim().length<20){toast('Tempelan masih kosong. Kalau pakai file Excel, klik tombol Cek file di atas.',true);return;}S0.sheets=null;S0.text=ta.value;S0.sheet=shSel.value;S0.file='tempel';S0.done=null;run(true,e.target);}},'Cek isi tempelan'))));
+ paint();
+ var both=await Promise.all([srcCard(),gudangCard()]),src=both[0];
+ return h('div',{class:'col'},src,both[1],h('details',{open:!(src&&src.__ada)},h('summary',{class:'sub',style:{cursor:'pointer',margin:'4px 0'}},'Cara lama: upload file Excel manual (cadangan)'),drop),out);
+}
+/* ---------- sumber Google Sheet (PoSheet.gs): link diisi sekali, ditarik otomatis tiap 1 jam ---------- */
+async function srcCard(){
+ var I;try{I=await api('po.src');}catch(e){return null;}
+ var L=I.last||{},box=h('div',{class:'card col',style:{gap:'8px'}});
+ var url=h('input',{placeholder:'Link PR List di Drive (https://docs.google.com/spreadsheets/d/...) - Google Sheet atau file .xlsx',value:I.url||''}),tab=h('input',{placeholder:'Nama tab (kosong = semua tab berbentuk PR List)',value:I.tab||''});
+ var stat=I.id?[
+   h('div',null,h('b',null,'Sumber aktif: '),h('a',{href:I.url,target:'_blank',rel:'noopener'},L.title||'Google Sheet'),I.tab?' · tab '+I.tab:''),
+   h('div',{class:'row',style:{gap:'6px',flexWrap:'wrap'}},
+    I.jadwal===false?h('span',{class:'pill r'},'Jadwal per jam belum dipasang'):I.jadwal?h('span',{class:'pill g'},'Otomatis tiap 1 jam'):null,
+    I.cek_at?h('span',{class:'pill k'},'Dicek '+String(I.cek_at).slice(0,16)):null,
+    L.error?h('span',{class:'pill r'},'Gagal: '+L.error):L.at?h('span',{class:'pill k'},'Impor terakhir '+String(L.at).slice(0,16)+' · baru '+fmt(L.baru||0)+' · berubah '+fmt(L.ubah||0)+' · hilang '+fmt(L.hilang||0)):null)]:
+  [h('div',{class:'sub'},'Belum ada sumber. Tempel link PR List di Google Drive: Google Sheet atau file Excel .xlsx (bentuk kolom sama dengan file Excel). File harus di-share ke akun pemilik script, minimal Viewer.')];
+ var bar=h('div',{class:'row',style:{gap:'6px',flexWrap:'wrap'}});
+ if(I.can){
+  bar.append(h('button',{class:'btn '+(I.id?'ghost':'y2'),onclick:function(e){act(e.target,async function(){var r=await api('po.srcSet',{url:url.value,tab:tab.value});toast('Sumber tersimpan · '+r.title+' · '+r.tabs.join(', '));render();});}},I.id?'Ganti link':'Simpan link'));
+  if(I.id){
+   bar.append(h('button',{class:'btn y2',onclick:function(e){act(e.target,async function(){var r=await api('po.srcSync',{paksa:true});toast(r.sama===true?'Isi file sama dengan sebelumnya':'Impor selesai · baru '+r.baru+' · berubah '+r.ubah+' · sama '+r.sama+(r.hilang?' · hilang '+r.hilang:''));render();});}},'Tarik sekarang'));
+   if(I.jadwal===false)bar.append(h('button',{class:'btn',onclick:function(e){act(e.target,async function(){var r=await api('po.srcPasang');toast(r);render();});}},'Pasang jadwal tiap 1 jam'));
+  }
+ }
+ box.append(h('h2',{style:{margin:0}},'Sumber data: PR List (Google Sheet / Excel di Drive)'),...stat,I.can?h('div',{class:'form'},url,tab):null,bar,
+  h('div',{class:'sub small'},'Aturan sama dengan upload Excel: data sama dilewati, yang berubah diperbarui, yang baru ditambah, update purchasing tidak pernah tertimpa. Kalau isi sheet tidak berubah sejak tarikan sebelumnya, impor dilewati.'));
+ box.__ada=!!I.id;return box;
+}
+
+/* ---------- Gudang PO: pembagian data PR List per gudang (PoSheet.gs) ---------- */
+async function gudangCard(){
+ var G;try{G=await api('po.gudang');}catch(e){return null;}
+ var rows=G.list.map(function(x){return {code:x.code,nama:x.nama,sap:x.sap.join(', '),tab:x.tab||''};});
+ var box=h('div',{class:'card col',style:{gap:'8px'}}),tb=h('div');
+ function inp(o,k,ph,w){var i=h('input',{value:o[k]||'',placeholder:ph,style:{width:w||'100%',minWidth:0}});i.oninput=function(){o[k]=i.value;};return i;}
+ function paint(){
+  tb.replaceChildren(h('div',{class:'po-wrap'},table([['Kode'],['Nama gudang'],['Kode SAP (PO Warehouse Code)'],['Tab sumber'],['Baris',1],['']],rows.map(function(o,i){
+   return h('tr',null,
+    h('td',null,G.can?inp(o,'code','WB11','90px'):h('b',null,o.code)),
+    h('td',null,G.can?inp(o,'nama','Balikpapan','150px'):o.nama),
+    h('td',null,G.can?inp(o,'sap','WB11, WB22','170px'):o.sap),
+    h('td',null,G.can?inp(o,'tab','Balikpapan','140px'):(o.tab||'-')),
+    h('td',{class:'num'},fmt((G.per_wh||{})[String(o.code).toUpperCase()]||0)),
+    h('td',null,G.can&&h('button',{class:'btn sm ghost',title:'Hapus baris',onclick:function(){rows.splice(i,1);paint();}},'Hapus')));}),{empty:'Belum ada gudang'})));
+ }
+ paint();
+ var belum=(G.belum||[]).length?h('div',{class:'row',style:{gap:'6px',flexWrap:'wrap',alignItems:'center'}},h('span',{class:'sub small'},'Kode SAP di sumber yang belum masuk gudang mana pun:'),
+  G.belum.map(function(b){return h('button',{class:'btn sm ghost',title:G.can?'Tambahkan sebagai gudang baru':'',disabled:!G.can,onclick:function(){rows.push({code:b.kode,nama:'',sap:b.kode,tab:''});paint();}},'+ '+b.kode+' · '+fmt(b.n)+' baris');})):null;
+ var bar=G.can?h('div',{class:'row',style:{gap:'6px',flexWrap:'wrap'}},
+  h('button',{class:'btn ghost',onclick:function(){rows.push({code:'',nama:'',sap:'',tab:''});paint();}},'+ Tambah gudang'),
+  h('button',{class:'btn y2',onclick:function(e){act(e.target,async function(){await api('po.gudangSet',{list:rows});var r=await api('po.srcSync',{paksa:true}).catch(function(x){return {err:x.message};});
+    toast(r.err?'Gudang tersimpan. Tarik data gagal: '+r.err:'Gudang tersimpan & data ditarik ulang · berubah '+fmt(r.ubah||0));render();});}},'Simpan & terapkan')):null;
+ box.append(h('div',{class:'row',style:{justifyContent:'space-between',alignItems:'baseline',gap:'8px',flexWrap:'wrap'}},h('h2',{style:{margin:0}},'Gudang PO'),G.auto?h('span',{class:'pill k'},'Otomatis dari daftar gudang WMS'):null),
+  h('div',{class:'sub small'},'PR List berisi semua cabang. Di sini ditentukan baris mana masuk gudang mana: lewat kode gudang SAP (kolom PO Warehouse Code), dan tab sumber untuk PR yang belum punya PO. Pakai kode gudang WMS (mis. WB11) supaya penerimaan GIR tersambung otomatis.'),
+  ...[tb,belum,bar].filter(Boolean));
+ return box;
+}
+/* ---------- PO datang sebagian (PoSisa.gs) ---------- */
+async function tabSisa(){
+ var c=C();c.sf=c.sf||'';var r;try{r=await api('po.sisa',{wh:c.wh,f:c.sf});}catch(e){return h('div',{class:'warn'},'Tab ini butuh PoSisa.gs: '+(e.message||e));}
+ var K=r.ringkas;
+ var tile=function(k,l,v,cls){return h('div',{class:'po-tile '+(cls||'')+(c.sf===k?' on':''),onclick:function(){c.sf=c.sf===k?'':k;render();}},h('div',{class:'l'},l),h('div',{class:'v'},fmt(v||0)));};
+ var tiles=h('div',{class:'po-tiles'},tile('','Datang sebagian',K.semua,'ok'),tile('menunggu','Sisa belum diputuskan',K.menunggu,K.menunggu?'warn':''),tile('eskalasi','Eskalasi > '+r.esk_hari+' hari',K.eskalasi,K.eskalasi?'bad':''),
+  tile('susul','Sisa menyusul',K.susul,''),tile('lewat','Sisa lewat estimasi',K.lewat,K.lewat?'bad':''),tile('sap','Perlu ditutup di SAP',K.sap,K.sap?'warn':''),tile('so','Terkait SO',K.so,''));
+ var stPill=function(s){return s.status==='MENUNGGU'?h('span',{class:'pill '+(s.eskalasi?'r':'y')},s.eskalasi?'Belum diputuskan '+s.sejak+' hari':'Belum diputuskan'):s.status==='SUSUL'?h('span',{class:'pill '+(s.lewat?'r':'b')},s.lewat?'Menyusul · lewat estimasi':'Menyusul'):h('span',{class:'pill k'},'Dibatalkan');};
+ var aksiTxt=function(i){return i.aksi==='SUSUL'?'Menyusul'+(i.est_to?' · '+ddm(i.est_from)+'–'+ddm(i.est_to):'')+(i.by?' · '+i.by:''):i.aksi==='BATAL'?'Dibatalkan · '+(i.alasan||'')+(i.by?' · '+i.by:''):h('span',{class:'po-urg'},'Belum diputuskan');};
+ var cards=r.rows.map(function(x){
+  var s=x.sisa,pct=x.qty?Math.round(x.rcv/x.qty*100):0;
+  var so=x.so,soBox=null;
+  if(so){
+   soBox=h('div',{class:'card col',style:{padding:'10px 12px',gap:'6px'}},
+    h('div',{class:'row',style:{justifyContent:'space-between',gap:'8px',flexWrap:'wrap',alignItems:'center'}},h('b',null,'SO '+so.so_no+' · '+(so.customer||x.customer||'')),
+     x.so_putus?h('span',{class:'pill '+(x.so_putus.aksi==='KIRIM'?'g':'k')},(x.so_putus.aksi==='KIRIM'?'Kirim sebagian':'Ditahan sampai lengkap')+' · '+(x.so_putus.by||'')):h('span',{class:'pill y'},'Belum dipilih sales admin')),
+    h('div',{class:'po-wrap'},table([['Item SO'],['Sisa SO',1],['Stok tersedia',1],['']],so.lines.map(function(l){
+     return h('tr',null,h('td',null,h('b',null,l.item)),h('td',{class:'num'},fmt(l.sisa)),h('td',{class:'num'},fmt(l.tersedia)),h('td',null,h('span',{class:'pill '+(l.st==='siap'?'g':l.st==='sebagian'?'y':'k')},l.st==='siap'?'Bisa kirim':l.st==='sebagian'?'Bisa sebagian':'Menunggu PO')));}),{empty:'Semua item SO sudah terkirim'})),
+    r.can_so&&so.siap>0&&so.tunggu>0?h('div',{class:'row',style:{gap:'6px',flexWrap:'wrap'}},
+     h('button',{class:'btn sm y2',onclick:function(e){act(e.target,async function(){await api('po.boSo',{po_no:x.po_no,aksi:'KIRIM'});toast('SO '+so.so_no+': kirim sebagian dulu');render();});}},'Kirim sebagian sekarang'),
+     h('button',{class:'btn sm ghost',onclick:function(e){act(e.target,async function(){await api('po.boSo',{po_no:x.po_no,aksi:'TAHAN'});toast('SO '+so.so_no+': ditahan sampai lengkap');render();});}},'Tahan sampai lengkap')):null);
+  }
+  return h('div',{class:'pu-card'+(s.eskalasi||s.lewat?' telat':'')},
+   h('div',{class:'pu-head'},h('b',{style:{fontSize:'15px'}},'PO '+x.po_no),h('span',{class:'pill k'},x.wh||'-'),stPill(s),s.tutup_sap?h('span',{class:'pill r'},'Perlu ditutup di SAP'):null,x.sumber_label?h('span',{class:'pill b'},x.sumber_label):null),
+   h('div',null,x.kalimat),
+   h('div',{class:'po-bar k',style:{maxWidth:'420px'}},h('b',{style:{width:pct+'%'}})),
+   h('div',{class:'sub small'},'Kedatangan pertama '+dmy(s.first)+' · '+s.sejak+' hari lalu'+(x.customer?' · '+x.customer:'')),
+   h('div',{class:'po-wrap'},table([['Item'],['Qty PO',1],['Tiba',1],['Sisa',1],['Keputusan sisa']],s.items.map(function(i){
+    return h('tr',null,h('td',null,h('b',null,i.item),h('div',{class:'sub small'},i.name||'')),h('td',{class:'num'},fmt(i.qty)),h('td',{class:'num'},fmt(i.rcv)),h('td',{class:'num'},fmt(i.sisa)),h('td',null,aksiTxt(i)));}))),
+   soBox,
+   h('div',{class:'row',style:{gap:'6px',flexWrap:'wrap'}},
+    r.can_upd&&x.open&&h('button',{class:'btn sm '+(s.status==='MENUNGGU'?'y2':'ghost'),onclick:function(){detailModal(x.po_no);}},s.status==='MENUNGGU'?'Putuskan sisa':'Rincian / update'),
+    h('button',{class:'btn sm ghost',onclick:function(){S.cache.lacak={q:x.po_no,po:x.po_no};c.tab='lacak';render();}},'Lacak')));
+ });
+ var skor=r.skor.length?h('div',{class:'card'},h('h2',null,'Skor sumber barang'),h('div',{class:'sub small',style:{marginBottom:'6px'}},'Dari PO yang sudah ada penerimaan. Lengkap di kedatangan pertama = semua item tiba penuh di hari pertama barang datang.'),
+  h('div',{class:'po-wrap'},table([['Sumber'],['PO',1],['Lengkap 1x datang',1],['Rata-rata sisa menyusul',1],['Masih ada sisa',1]],r.skor.map(function(k){
+   return h('tr',null,h('td',null,h('b',null,k.sumber)),h('td',{class:'num'},fmt(k.n)),h('td',{class:'num'},h('span',{class:'pill '+(k.pct_lengkap>=90?'g':k.pct_lengkap>=70?'y':'r')},k.pct_lengkap+'%')),h('td',{class:'num'},k.rata_susul===null?'-':k.rata_susul+' hari'),h('td',{class:'num'},fmt(k.masih)));})))):null;
+ return h('div',{class:'col'},tiles,
+  h('div',{class:'sub small'},'PO yang barangnya sudah datang tapi belum lengkap. Purchasing memutuskan sisa (menyusul / dibatalkan); bila belum diputuskan lebih dari '+r.esk_hari+' hari, Manager mendapat WA. Untuk PO dengan SO, Sales Admin memilih kirim sebagian sekarang atau tahan.'),
+  cards.length?h('div',{class:'col',style:{gap:'10px'}},cards):h('div',{class:'card'},h('div',{class:'sub'},'Tidak ada PO datang sebagian'+(c.sf?' pada filter ini':'')+'.')),skor);
+}
+async function tabHis(){
+ var r=await api('po.imports');
+ return h('div',{class:'card po-wrap',style:{padding:0}},table([['Waktu'],['Oleh'],['File'],['Baris',1],['Baru',1],['Berubah',1],['Sama',1],['Dicek',1],['Hilang',1]],r.rows.map(function(x){
+  return h('tr',null,h('td',null,String(x.at).slice(0,16).replace('T',' ')),h('td',null,x.by),h('td',null,x.file||'-',x.lama&&h('span',{class:'pill k'},'+PO lama')),h('td',{class:'num'},fmt(x.n_masuk)),h('td',{class:'num'},fmt(x.n_baru)),h('td',{class:'num'},fmt(x.n_ubah)),h('td',{class:'num'},fmt(x.n_sama)),h('td',{class:'num'},fmt(x.n_cek)),h('td',{class:'num'},fmt(x.n_hilang)));}),{empty:'Belum ada impor'}));
+}
+
+/* ---------- GIR lama: isi No PO ---------- */
+async function tabLama(){
+ var r=await api('po.backfill'),pick={};
+ var rows=r.rows.map(function(x){pick[x.doc_no]=x.po_no||'';
+  var inp=h('input',{value:x.po_no||'',placeholder:'No PO',list:'po-lama-'+x.doc_no,style:{width:'120px'}});
+  inp.oninput=function(){pick[x.doc_no]=inp.value.trim();};
+  return {x:x,inp:inp,tr:h('tr',null,h('td',null,h('b',null,x.doc_no),h('span',{class:'pill '+(x.type==='GR'?'k':x.type==='IT'?'b':'y'),style:{marginLeft:'6px'}},x.jenis||'GIR'),h('div',{class:'sub small'},dmy(x.date)+' · '+(x.party||x.asal||''))),h('td',null,x.n_item+' item · '+fmt(x.qty),h('div',{class:'sub small'},x.items.join(', '))),
+   h('td',null,inp,h('datalist',{id:'po-lama-'+x.doc_no},x.opsi.map(function(o){return h('option',{value:o});}))),
+   h('td',null,h('span',{class:'pill '+(x.st==='YAKIN'?'g':x.st==='PILIH'?'y':x.st==='PR'?'b':'k')},x.st==='YAKIN'?'Yakin':x.st==='PILIH'?'Pilih':x.st==='PR'?'PR tanpa PO':'Tanpa saran'),h('div',{class:'sub small'},x.dasar||'')),
+   h('td',null,h('button',{class:'btn sm',onclick:function(e){var v=inp.value.trim();if(!v){toast('Isi No PO dulu',true);return;}act(e.target,async function(){var z=await api('po.link',{items:[{doc_no:x.doc_no,po_no:v}]});toast('GIR '+x.doc_no+' disambung ke PO '+v+(z.warns.length?' · '+z.warns.join('; '):''),z.warns.length>0);render();});}},'Simpan'))) };});
+ var yakin=rows.filter(function(z){return z.x.st==='YAKIN';});
+ var saveAll=yakin.length>0?h('button',{class:'btn y2',onclick:function(e){act(e.target,async function(){
+  var items=yakin.map(function(q){return {doc_no:q.x.doc_no,po_no:q.inp.value.trim()||q.x.po_no};}).filter(function(i){return i.po_no;});
+  var z=await api('po.link',{items:items});toast(z.ok+' GIR disambung ke PO'+(z.warns.length?' · '+z.warns.length+' peringatan':''),z.warns.length>0);render();});}},'Simpan semua yang “Yakin” ('+yakin.length+')'):null;
+ var head=h('div',{class:'card col'},h('h2',null,'Barang masuk yang belum punya No PO'),
+  h('div',{class:'sub'},'Termasuk GIR, IT masuk dari gudang lain, dan Return. Saran dibuat dari kolom GIR Reference di file SAP (paling pasti), lalu dari item + qty yang sama dengan sisa PO (PO yang sudah Closed di SAP ikut dihitung), gudang dan tanggal. Return tidak pernah disambung otomatis, selalu perlu dicek. “PR tanpa PO” = menurut SAP dokumen itu memenuhi PR langsung (tanpa PO), tidak perlu diisi. Cek dulu sebelum disimpan; ketik No PO sendiri bila saran tidak ada. Hanya gudang yang sedang aktif. Setelah tersambung, GIR baru otomatis lewat form Input GIR.'),
+  h('div',{class:'row'},h('span',{class:'pill g'},'Yakin '+r.ringkas.yakin),h('span',{class:'pill y'},'Pilih '+r.ringkas.pilih),h('span',{class:'pill k'},'Tanpa saran '+r.ringkas.tanpa),r.ringkas.pr?h('span',{class:'pill b'},'PR tanpa PO '+r.ringkas.pr):null,saveAll));
+ var grid=h('div',{class:'card po-wrap',style:{padding:0}},table([['Dokumen'],['Barang'],['No PO'],['Saran'],['']],rows.map(function(z){return z.tr;}),{empty:'Semua barang masuk sudah punya No PO'}));
+ var more=r.total>r.rows.length?h('div',{class:'sub small'},'Menampilkan '+r.rows.length+' dari '+r.total+' dokumen.'):null;
+ return h('div',{class:'col'},head,grid,more);
+}
+
+/* ---------- Input GIR: kolom No PO ---------- */
+async function grPatch(el){
+ if(!el||!el.querySelector||el.querySelector('.po-gr'))return;
+ var inputs=[].slice.call(el.querySelectorAll('input'));
+ var nt=inputs.filter(function(i){return /No PO/i.test(i.placeholder||'');})[0];
+ var btn=[].slice.call(el.querySelectorAll('button')).filter(function(b){return /Simpan\s*&\s*masukkan/.test(b.textContent);})[0];
+ var form=nt&&nt.closest('.form');if(!form||!btn)return;
+ var no=inputs.filter(function(i){return /No GIR|No GR/i.test(i.placeholder||'');})[0];
+ var dt=inputs.filter(function(i){return i.type==='date';})[0];
+ var ve=inputs.filter(function(i){return /Vendor/i.test(i.placeholder||'');})[0];
+ var ls=el.querySelector('textarea');
+ if(!no||!dt||!ls)return;
+ var pm=cached('po.docPo'),opts=[];try{opts=await cached('po.opts');}catch(e){}
+ var pi=h('input',{class:'po-gr',placeholder:'No PO (SAP)',list:'po-gr-dl',inputmode:'numeric'});
+ var dl=h('datalist',{id:'po-gr-dl'},opts.map(function(o){return h('option',{value:o.po_no},o.po_date?dmy(o.po_date)+' · '+o.item+(o.kurang>0?' · sisa '+fmt(o.kurang):''):'');}));
+ nt.placeholder='Catatan (opsional)';
+ form.insertBefore(field('No PO',pi),form.children[1]||null);form.append(dl);
+ btn.addEventListener('click',function(ev){
+  if(!pi.value.trim()){_pc={};return;}   // tanpa No PO: server mencoba sambung otomatis; muat ulang kolom No PO      // tanpa No PO: biarkan alur GIR asli berjalan
+  ev.stopImmediatePropagation();ev.preventDefault();
+  act(btn,async function(){
+   var r=await api('po.grSave',{type:'GR',doc_no:no.value,doc_date:dt.value,party:ve?ve.value:'',note:nt.value,lines:ls.value,po_no:pi.value});
+   var w=r.warns||[];
+   _pc={};toast('GIR '+no.value.trim()+' masuk ledger · PO '+r.po_no+' · '+fmt(r.total_qty)+' unit'+(w.length?' · '+w.join('; '):''),w.length>0);render();
+  });
+ },true);
+ // kolom No PO di riwayat GIR
+ try{
+  var map=await pm,tbl=el.querySelectorAll('table');tbl=tbl[tbl.length-1];
+  if(tbl&&!tbl.querySelector('.po-col')){
+   var th=document.createElement('th');th.className='po-col';th.textContent='No PO';tbl.querySelector('thead tr').append(th);
+   [].slice.call(tbl.querySelectorAll('tbody tr')).forEach(function(tr){
+    var td=document.createElement('td');if(tr.children.length<2){return;}
+    var k=(tr.querySelector('td b')||{}).textContent;td.textContent=map['no:'+k]||map['GR-'+k]||'';tr.append(td);
+   });
+  }
+ }catch(e){}
+}
+
+var _pc={};function cached(n){var e=_pc[n],t=Date.now();if(e&&t-e.t<60000)return e.p;var p=api(n);_pc[n]={t:t,p:p};p.catch(function(){delete _pc[n];});return p;}
+/* ---------- IT Masuk: kolom No PO per kartu ---------- */
+async function itPatch(el){
+ if(!el||!el.querySelector||el.querySelector('.po-it'))return;
+ var cards=[].slice.call(el.querySelectorAll('.card')).filter(function(c){return /^IT\s/.test((c.querySelector('b')||{}).textContent||'');});
+ if(!cards.length)return;
+ var opts=[];try{opts=await cached('po.opts');}catch(e){}
+ var dl=h('datalist',{id:'po-it-dl'},opts.map(function(o){return h('option',{value:o.po_no},o.po_date?dmy(o.po_date)+' · '+o.item+(o.kurang>0?' · sisa '+fmt(o.kurang):''):'');}));
+ el.append(dl);
+ cards.forEach(function(c){
+  var no=String((c.querySelector('b')||{}).textContent||'').replace(/^IT\s+/,'').trim();
+  var btn=[].slice.call(c.querySelectorAll('button')).filter(function(b){return /Terima IT/.test(b.textContent);})[0];
+  if(!no||!btn)return;
+  var pi=h('input',{class:'po-it',placeholder:'No PO (SAP) — opsional',list:'po-it-dl',inputmode:'numeric',style:{maxWidth:'220px'}});
+  btn.parentNode.insertBefore(h('div',{class:'row',style:{gap:'8px',alignItems:'center',marginBottom:'6px',flexWrap:'wrap'}},
+   h('span',{class:'sub small'},'No PO'),pi,h('span',{class:'sub small'},'Kosongkan bila barang ini bukan dari PO. Bila cocok pasti dengan satu PO, No PO terisi otomatis setelah diterima.')),btn);
+  btn.addEventListener('click',function(ev){
+   if(!pi.value.trim()){_pc={};return;}
+   ev.stopImmediatePropagation();ev.preventDefault();
+   act(btn,async function(){
+    var lines=[].slice.call(c.querySelectorAll('tbody tr')).map(function(tr){
+     var inp=tr.querySelector('input');return {item:(tr.children[0]||{}).textContent.trim(),qty:inp?inp.value:0};
+    }).filter(function(x){return x.item;});
+    var r=await api('po.itRcv',{doc_no:no,lines:lines,po_no:pi.value});
+    var w=(r.warns||[]).concat(r.selisih&&r.selisih.length?['selisih: '+r.selisih.join(', ')]:[]);
+    _pc={};toast('IT '+no+' diterima '+fmt(r.total_qty||0)+' unit · PO '+r.po_no+(w.length?' · '+w.join('; '):''),w.length>0);render();
+   });
+  },true);
+ });
+}
+
+
+/* ================= Pick up antar cabang ================= */
+var PU_PILL={DIMINTA:'y',DIJADWALKAN:'b',MENUJU:'b',DI_LOKASI:'b',DIAMBIL:'b',DIKIRIM:'b',SAMPAI:'g',BATAL:'r'};
+var PU_URUT=['DIMINTA','DIJADWALKAN','MENUJU','DI_LOKASI','DIAMBIL','DIKIRIM','SAMPAI'];
+var PU_PENDEK=['Diminta','Driver','Menuju','Di lokasi','Diambil','Dikirim','Sampai'];
+function puStep(x){
+ var k=PU_URUT.indexOf(x.status);
+ return h('div',null,h('div',{class:'pu-step'},PU_URUT.map(function(s,i){return h('i',{class:x.status==='BATAL'?'':(i<k||x.status==='SAMPAI'?'d':i===k?'n':''),title:PU_PENDEK[i]});})),
+  h('div',{class:'pu-lbl'},PU_PENDEK.map(function(t){return h('span',null,t);})));
+}
+function puKartu(x,r,done,ringkas){
+ var lak=x.sisi==='LAKSANA',minta=x.sisi==='MINTA',aksi=[];
+ var re=function(){if(done)done();else render();};
+ if(lak&&x.status==='DIMINTA'&&r.can_dispatch)aksi.push(h('button',{class:'btn sm y2',onclick:function(){puAssign(x,re);}},'Jadwalkan driver'));
+ if(lak&&['DIMINTA','DIJADWALKAN','MENUJU','DI_LOKASI'].indexOf(x.status)>=0)aksi.push(h('button',{class:'btn sm ghost',onclick:function(){puAmbil(x,re);}},'Sudah diambil (manual)'));
+ if(lak&&x.status==='DIAMBIL')aksi.push(h('button',{class:'btn sm y2',onclick:function(){puKirim(x,re);}},'Kirim ke '+x.wh_minta));
+ if(minta&&(x.status==='DIKIRIM'||x.status==='DIAMBIL')&&r.can_terima)aksi.push(h('button',{class:'btn sm y2',onclick:function(e){act(e.target,async function(){await api('pu.sampai',{pu_id:x.pu_id});toast('Pick up '+x.pu_id+' sampai di '+x.wh_minta);re();});}},'Sudah sampai'));
+ if((lak||minta)&&['DIMINTA','DIJADWALKAN','MENUJU','DI_LOKASI','DIAMBIL'].indexOf(x.status)>=0)aksi.push(h('button',{class:'btn sm ghost',onclick:function(){puBatal(x,re);}},'Batalkan'));
+ if(x.status!=='BATAL')aksi.push(h('button',{class:'btn sm ghost',onclick:function(){puMemo(x);}},'Cetak memo'));
+ var info=[['Lokasi',x.lokasi+(x.alamat?' · '+x.alamat:'')],['Kontak',x.kontak],['Barang',x.barang+(x.koli?' · '+x.koli+' koli':'')],['Target',x.target?dmy(x.target):''],
+  ['Driver',x.driver],['IT / resi',[x.it_no&&('IT '+x.it_no),x.resi].filter(Boolean).join(' · ')],['Diminta',hmS(x.at)+(x.by?' · '+x.by:'')],x.alasan?['Alasan batal',x.alasan]:null].filter(function(z){return z&&z[1];});
+ return h('div',{class:'pu-card'+(x.telat?' telat':'')},
+  h('div',{class:'pu-head'},h('b',null,x.pu_id),h('span',{class:'pill '+(PU_PILL[x.status]||'k')},x.label),x.telat?h('span',{class:'pill r'},'Lewat target'):null,
+   h('span',{class:'pu-arah'},x.wh_laksana+' ambil untuk '+x.wh_minta),
+   x.po_no&&!ringkas?h('button',{class:'btn sm ghost',onclick:function(){detailModal(x.po_no);}},'PO '+x.po_no):x.po_no?h('span',{class:'pill k'},'PO '+x.po_no):null,
+   lak?h('span',{class:'pill k'},'dikerjakan gudang ini'):minta?h('span',{class:'pill k'},'diminta gudang ini'):null),
+  x.status!=='BATAL'?puStep(x):null,
+  h('div',{class:'pu-grid'},info.map(function(z){return h('div',null,h('span',{class:'sub small'},z[0]+' '),h('b',null,z[1]));})),
+  aksi.length?h('div',{class:'row',style:{gap:'6px',flexWrap:'wrap'}},aksi):null);
+}
+function hmS(t){t=String(t||'');return t.length>=16?dmy(t.slice(0,10))+' '+t.slice(11,16):dmy(t);}
+async function tabPu(){
+ var c=C();c.puMode=c.puMode||'semua';c.puSt=c.puSt||'AKTIF';
+ var r=await api('pu.list',{mode:c.puMode,status:c.puSt,q:c.puQ||''}),K=r.ringkas;
+ var modes=h('div',{class:'chips'},[['semua','Masuk & keluar'],['masuk','Dikerjakan '+r.wh+' ('+K.masuk+')'],['keluar','Diminta '+r.wh+' ('+K.keluar+')']].map(function(x){return h('i',{class:c.puMode===x[0]?'on':'',onclick:function(){c.puMode=x[0];render();}},x[1]);}),
+  K.telat?h('span',{class:'pill r',style:{alignSelf:'center'}},K.telat+' lewat target'):null);
+ var sts=h('div',{class:'chips'},h('span',{class:'sub small',style:{alignSelf:'center'}},'Tampilkan'),[['AKTIF','Masih jalan'],['SELESAI','Selesai / batal'],['SEMUA','Semua']].map(function(x){return h('i',{class:c.puSt===x[0]?'on':'',onclick:function(){c.puSt=x[0];render();}},x[1]);}));
+ var qi=h('input',{placeholder:'Cari PO, lokasi, barang, driver, No IT…',value:c.puQ||'',style:{maxWidth:'420px',flex:'1 1 240px'}});
+ qi.onkeydown=function(e){if(e.key==='Enter'){c.puQ=qi.value.trim();render();}};
+ var top=h('div',{class:'row',style:{gap:'8px',flexWrap:'wrap',alignItems:'center'}},qi,h('button',{class:'btn',onclick:function(){c.puQ=qi.value.trim();render();}},'Cari'),
+  h('span',{style:{flex:'1'}}),r.can_minta&&h('button',{class:'btn y2',onclick:function(){puMinta({whs:r.whs,wh:r.wh},render);}},'+ Minta pick up'));
+ return h('div',{class:'col'},
+  h('div',{class:'sub'},'Barang PO yang harus diambil oleh driver gudang lain. Gudang peminta membuat permintaan, gudang pelaksana menjadwalkan driver (tugas PICKUP di menu Driver), lalu mengirim barangnya. Status driver tersambung otomatis; kalau dikirim lewat IT, pick up selesai sendiri saat IT diterima.'),
+  modes,sts,top,
+  r.rows.length?h('div',{class:'col',style:{gap:'10px'}},r.rows.map(function(x){return puKartu(x,r);})):h('div',{class:'card'},h('div',{class:'sub'},c.puSt==='AKTIF'?'Tidak ada pick up yang sedang berjalan.':'Belum ada data.')),
+  r.total>r.rows.length?h('div',{class:'sub small'},'Menampilkan '+r.rows.length+' dari '+r.total+'. Persempit dengan pencarian.'):null);
+}
+function puMinta(o,done){
+ o=o||{};
+ var whs=(o.whs||[]).filter(function(w){return w.code!==(o.wh||'');});
+ var lak=h('select',null,h('option',{value:''},'Pilih gudang yang mengambil…'),whs.map(function(w){return h('option',{value:w.code},(w.name||w.code)+' ('+w.code+')');}));
+ var po=h('input',{placeholder:'No PO (opsional)',value:o.po_no||''}),lok=h('input',{placeholder:'Nama vendor / toko / lokasi'}),al=h('input',{placeholder:'Alamat lengkap untuk rute driver'});
+ var kt=h('input',{placeholder:'Nama dan No HP kontak di lokasi'}),br=h('textarea',{placeholder:'Kode item dan qty, mis. LCT-231478 16 Ea',style:{minHeight:'60px'}});br.value=o.barang||'';
+ var kl=h('input',{inputmode:'numeric',placeholder:'Koli'}),tg=dateIn();tg.value='';var nt=h('input',{placeholder:'Catatan (opsional)'});
+ var m=modal('Minta pick up antar cabang',h('div',{class:'col'},
+  h('div',{class:'sub'},'Permintaan masuk ke gudang yang dipilih. Mereka menjadwalkan driver lalu mengirim barangnya ke '+(o.wh||'gudang ini')+'. Kepala gudang tujuan dikabari lewat WhatsApp.'),
+  h('div',{class:'form'},field('Gudang yang mengambil',lak),field('No PO',po)),
+  h('div',{class:'form'},field('Lokasi / vendor',lok),field('Alamat',al)),
+  h('div',{class:'form'},field('Kontak di lokasi',kt),field('Koli',kl),field('Target diambil',tg)),
+  field('Barang',br),field('Catatan',nt),
+  h('button',{class:'btn y2',onclick:function(e){act(e.target,async function(){
+   var r=await api('pu.minta',{wh_laksana:lak.value,po_no:po.value,lokasi:lok.value,alamat:al.value,kontak:kt.value,barang:br.value,koli:kl.value,target:tg.value,note:nt.value});
+   m.close();toast('Permintaan '+r.pu_id+' terkirim ke '+r.wh_laksana);done&&done();});}},'Kirim permintaan')));
+}
+async function puAssign(x,done){
+ var drv=[];try{drv=await api('driver.drivers');}catch(e){toast(e.message,true);return;}
+ var sel=h('select',null,h('option',{value:''},'Pilih driver…'),drv.map(function(d){return h('option',{value:d.email},d.name||d.email);}));
+ var tg=dateIn();tg.value=x.target||'';var pr=h('select',null,['NORMAL','HIGH','URGENT'].map(function(v){return h('option',{value:v},v);}));var nt=h('input',{placeholder:'Catatan untuk driver (opsional)'});
+ var m=modal('Jadwalkan driver · '+x.pu_id,h('div',{class:'col'},
+  h('div',{class:'sub'},'Membuat tugas PICKUP di menu Assignment Driver gudang ini. Status pick up ikut berubah sendiri saat driver berangkat, tiba, dan selesai.'),
+  h('div',{class:'card col',style:{padding:'10px'}},h('b',null,x.lokasi),h('div',{class:'sub small'},x.alamat||'-'),h('div',{class:'sub small'},x.barang+' · untuk '+x.wh_minta)),
+  drv.length?null:h('div',{class:'warn'},'Belum ada driver (pengguna berperan KURIR) di gudang ini.'),
+  h('div',{class:'form'},field('Driver',sel),field('Tanggal',tg),field('Prioritas',pr)),field('Catatan',nt),
+  h('button',{class:'btn y2',onclick:function(e){act(e.target,async function(){
+   if(!sel.value)throw new Error('Pilih driver dulu');
+   var r=await api('pu.assign',{pu_id:x.pu_id,driver_email:sel.value,task_date:tg.value,priority:pr.value,notes:nt.value});
+   m.close();toast('Driver '+r.driver+' dijadwalkan · tugas '+r.task_id);done&&done();});}},'Buat tugas pick up')));
+}
+function puAmbil(x,done){
+ var nt=h('input',{placeholder:x.task_id?'Wajib: kenapa ditandai manual':'Diambil siapa / pakai apa (opsional)'});
+ var m=modal('Sudah diambil · '+x.pu_id,h('div',{class:'col'},
+  h('div',{class:'sub'},x.task_id?'Sudah ada tugas driver '+x.task_id+'. Tandai manual hanya kalau barang diambil di luar tugas itu; tugas drivernya tetap perlu diselesaikan atau dibatalkan di menu Driver.':'Untuk barang yang diambil tanpa aplikasi driver (staf ambil sendiri, ojek, dsb).'),
+  field('Catatan',nt),
+  h('button',{class:'btn y2',onclick:function(e){act(e.target,async function(){await api('pu.ambil',{pu_id:x.pu_id,note:nt.value});m.close();toast('Ditandai sudah diambil');done&&done();});}},'Simpan')));
+}
+function puKirim(x,done){
+ var it=h('input',{inputmode:'numeric',placeholder:'No IT / GI ke '+x.wh_minta}),rs=h('input',{placeholder:'No resi / ekspedisi / nama pembawa'}),kl=h('input',{inputmode:'numeric',placeholder:'Koli',value:x.koli||''}),nt=h('input',{placeholder:'Catatan (opsional)'});
+ var m=modal('Kirim ke '+x.wh_minta+' · '+x.pu_id,h('div',{class:'col'},
+  h('div',{class:'sub'},'Kalau dikirim lewat IT (GI): isi No IT-nya; pick up selesai sendiri begitu '+x.wh_minta+' menekan Terima di IT Masuk. Kalau dibawa langsung tanpa IT, cukup isi resi atau nama pembawa.'),
+  h('div',{class:'form'},field('No IT / GI',it),field('Resi / pembawa',rs),field('Koli',kl)),field('Catatan',nt),
+  h('button',{class:'btn y2',onclick:function(e){act(e.target,async function(){await api('pu.kirim',{pu_id:x.pu_id,it_no:it.value,resi:rs.value,koli:kl.value,note:nt.value});m.close();toast('Pick up '+x.pu_id+' dikirim ke '+x.wh_minta);done&&done();});}},'Simpan pengiriman')));
+}
+function puBatal(x,done){
+ var al=h('input',{placeholder:'Vendor kirim sendiri / barang tidak ada / salah permintaan'});
+ var m=modal('Batalkan pick up '+x.pu_id,h('div',{class:'col'},
+  h('div',{class:'sub'},'Gudang '+(x.sisi==='MINTA'?x.wh_laksana:x.wh_minta)+' dikabari. Tugas driver yang terkait ikut dibatalkan.'),field('Alasan',al),
+  h('button',{class:'btn y2',onclick:function(e){act(e.target,async function(){await api('pu.batal',{pu_id:x.pu_id,alasan:al.value});m.close();toast('Pick up dibatalkan');done&&done();});}},'Batalkan pick up')));
+}
+
+/* ================= Lacak PO (semua pengguna) ================= */
+async function lacakBody(){
+ var c=S.cache.lacak=S.cache.lacak||{q:'',po:''};
+ var qi=h('input',{placeholder:'No PO, No PR, No SO, atau nama customer',value:c.q,style:{flex:'1 1 260px',maxWidth:'460px'}});
+ var go_=function(){c.q=qi.value.trim();c.po='';render();};
+ qi.onkeydown=function(e){if(e.key==='Enter')go_();};
+ var bar=h('div',{class:'row',style:{gap:'8px',flexWrap:'wrap'}},qi,h('button',{class:'btn y2',onclick:go_},'Lacak'));
+ if(!c.q)return h('div',{class:'col'},bar,h('div',{class:'card'},h('div',{class:'sub'},'Ketik nomor PO untuk melihat posisi barang sekarang dan seluruh riwayatnya: PR, update purchasing, pengiriman, pick up antar cabang, penerimaan gudang, sampai DO ke customer.')));
+ var r;try{r=await api('po.lacak',{q:c.q,po_no:c.po});}catch(e){return h('div',{class:'col'},bar,h('div',{class:'warn'},e.message||String(e)));}
+ if(r.mode==='kosong')return h('div',{class:'col'},bar,h('div',{class:'card'},h('div',{class:'sub'},'Tidak ada PO, PR, atau SO dengan kata kunci “'+r.q+'”. Pastikan data PR List sudah diimpor.')));
+ var warn=r.ambigu?h('div',{class:'warn'},r.pesan||'Nomor ini dipakai lebih dari satu kali di SAP.'):null;
+ if(r.mode==='pilih')return h('div',{class:'col'},bar,warn,
+  r.po.length?h('div',{class:'card'},h('h2',null,r.po.length+' PO cocok'),table([['PO'],['Gudang'],['Tanggal'],['SO'],['Customer'],['Item',1]],r.po.map(function(x){
+   return h('tr',{class:'click',onclick:function(){c.po=x.po_no;render();}},h('td',null,h('b',null,x.po_no),x.via?h('div',{class:'sub small'},'cocok lewat No PR '+x.via):null),h('td',null,x.wh||'-'),h('td',null,dmy(x.po_date)),h('td',null,x.so_no||'-'),h('td',null,x.customer||'-'),h('td',{class:'num'},x.n_item));}))):null,
+  r.pr.length?h('div',{class:'card'},h('h2',null,'PR belum jadi PO'),table([['PR'],['Gudang'],['Tanggal PR'],['SO'],['Customer'],['Item',1]],r.pr.map(function(x){
+   return h('tr',null,h('td',null,h('b',null,x.pr_no)),h('td',null,x.wh||'-'),h('td',null,dmy(x.pr_date)),h('td',null,x.so_no||'-'),h('td',null,x.customer||'-'),h('td',{class:'num'},x.n_item));})),h('div',{class:'sub small'},'Purchasing belum menerbitkan PO untuk PR ini.')):null);
+ var k=r.stage;
+ var pills=[h('span',{class:'pill k'},r.wh||'-'),r.so_no&&h('span',{class:'pill k'},'SO '+r.so_no),r.pr_no&&h('span',{class:'pill k'},'PR '+r.pr_no),r.sumber_label&&h('span',{class:'pill b'},'Sumber: '+r.sumber_label),
+  r.eta&&h('span',{class:'pill '+(r.lewat?'r':'k')},'Estimasi '+dmy(r.eta)),r.urgent&&h('span',{class:'pill r'},'Urgent · '+r.umur+' hari'),bayarPill(r.bayar)].filter(Boolean);
+ var hero=h('div',{class:'card lk-hero'},
+  r.via_pr?h('div',{class:'pill y',style:{alignSelf:'flex-start'}},'Dibuka lewat No PR '+r.via_pr+' - ini PO '+r.po_no):null,
+  h('div',{class:'row',style:{gap:'8px',alignItems:'baseline',flexWrap:'wrap'}},h('h2',{style:{margin:0}},'PO '+r.po_no),h('span',{class:'sub'},(r.customer||'')+(r.po_date?' · dibuat '+dmy(r.po_date):''))),
+  h('div',{class:'row',style:{gap:'6px',flexWrap:'wrap'}},pills),
+  h('div',{class:'lk-pos'},r.posisi),r.berikut?h('div',{class:'lk-next'},'Berikutnya: '+r.berikut):null,
+  r.alur?h('div',null,h('div',{class:'lk-grp'},h('div',null,'Pengadaan'),h('div',null,r.alur_so?'Pengiriman ke customer':'Tanpa SO (stok gudang)')),
+   h('div',{class:'lk-alur'},r.alur.map(function(a){var t=String(a.at||'');return h('div',{class:'lk-a '+(a.skip?'s':a.done?'d':a.now?'n':''),title:a.label+(t?' · '+t:'')},h('i'),h('b',null,a.label),h('span',null,t?ddm(t)+(t.length>10?' '+t.slice(11,16):''):(a.now?'sekarang':'')));}))):
+  h('div',{class:'lk-bar'},r.stages.map(function(s,i){return h('i',{class:i+1<k||k===7?'d':i+1===k?'n':'',title:s});})),
+  h('div',{class:'sub small'},'Diterima '+fmt(r.rcv)+' dari '+fmt(r.qty)+(r.kurang>0?' · kurang '+fmt(r.kurang):'')),
+  h('div',{class:'row',style:{gap:'6px',flexWrap:'wrap'}},h('button',{class:'btn sm ghost',onclick:function(){c.po='';render();}},'← Hasil pencarian'),
+   r.can_pomon&&h('button',{class:'btn sm ghost',onclick:function(){detailModal(r.po_no);}},'Buka di Monitoring PO')));
+ var items=h('div',{class:'card'},h('h2',null,'Barang'),h('div',{class:'po-wrap'},table([['Kode item'],['Deskripsi'],['Qty PO',1],['Diterima',1],['Kurang',1]],r.items.map(function(i){
+  return h('tr',null,h('td',null,h('b',null,i.item)),h('td',null,i.name||''),h('td',{class:'num'},fmt(i.qty)+' '+(i.uom||'')),h('td',{class:'num'},fmt(i.rcv)),h('td',{class:'num'},i.kurang>0?fmt(i.kurang):h('span',{class:'pill g'},'OK')));}))));
+ var tl=h('div',{class:'card'},h('h2',null,'Riwayat'),h('div',{class:'lk-tl'},r.events.map(function(e){
+  return h('div',{class:'lk-ev'},h('div',{class:'w'},e.at?(e.at.length>10?dmy(e.at.slice(0,10))+' '+e.at.slice(11,16):dmy(e.at)):'-'),h('span',{class:'o '+e.k}),h('div',null,h('div',{class:'t'},e.t),e.info?h('div',{class:'i'},e.info):null));})));
+ return h('div',{class:'col'},bar,warn,hero,items,tl);
+}
+async function lacak(){
+ return h('div',{class:'scr'},h('div',null,h('h1',null,'Lacak PO'),h('div',{class:'sub'},'Posisi barang pesanan dari PR sampai diterima gudang dan dikirim ke customer.')),await lacakBody());
+}
+
+/* ================= Memo pick up (cetak) ================= */
+function puMemo(x){
+ var tg=function(t){t=String(t||'');return t?(t.length>10?dmy(t.slice(0,10))+' '+t.slice(11,16):dmy(t)):'-';};
+ var baris=[['No permintaan',x.pu_id],['Untuk gudang',x.wh_minta],['Dikerjakan gudang',x.wh_laksana],['No PO',x.po_no||'-'],['No SO',x.so_no||'-'],
+  ['Lokasi / vendor',x.lokasi],['Alamat',x.alamat||'-'],['Kontak di lokasi',x.kontak||'-'],['Target diambil',x.target?dmy(x.target):'-'],['Driver',x.driver||'-'],
+  ['Diminta oleh',(x.by||'-')+' · '+tg(x.at)],['Catatan',x.note||'-']];
+ var sheet=h('div',{class:'memo'},
+  h('div',{class:'kop'},h('div',null,h('h1',null,'MEMO PICK UP BARANG'),h('div',null,'PT Wahana Safety Indonesia')),
+   h('div',{style:{textAlign:'right'}},h('div',{style:{fontSize:'18px',fontWeight:'700'}},x.pu_id),h('div',null,'Dicetak '+dmy(today())))),
+  h('div',null,'Mohon diserahkan barang berikut kepada pembawa memo ini. Barang diambil oleh driver gudang '+x.wh_laksana+' untuk keperluan gudang '+x.wh_minta+'.'),
+  h('table',null,h('tbody',null,baris.map(function(b){return h('tr',null,h('th',null,b[0]),h('td',null,b[1]));}))),
+  h('table',null,h('thead',null,h('tr',null,h('th',{style:{width:'auto'}},'Barang yang diambil'),h('th',{style:{width:'110px'}},'Koli'),h('th',{style:{width:'150px'}},'Diterima (cek)'))),
+   h('tbody',null,h('tr',null,h('td',{style:{whiteSpace:'pre-wrap'}},x.barang),h('td',null,x.koli?String(x.koli):''),h('td',null,'')))),
+  h('div',{class:'ttd'},h('div',null,'Diserahkan (vendor / lokasi)'),h('div',null,'Diambil (driver '+(x.driver||x.wh_laksana)+')'),h('div',null,'Diterima gudang '+x.wh_minta)));
+ var mm=modal('Memo pick up '+x.pu_id,h('div',{class:'col'},sheet,h('div',{class:'row'},
+  h('button',{class:'btn y2',onclick:function(){printNow('@page{size:A4;margin:12mm}');}},'Cetak'),h('button',{class:'btn ghost',onclick:function(){mm.close();}},'Tutup'))));
+}
+
+/* ================= Barang masuk semua gudang (baca saja) ================= */
+async function tabMasuk(){
+ var c=C();c.bmTab=c.bmTab||'dok';
+ var seg=h('div',{class:'chips'},[['dok','Dokumen masuk semua gudang'],['girsap','GIR SAP belum di WMS'],['girq','GIR ke Jakarta (GIR Report)']].map(function(x){return h('i',{class:c.bmTab===x[0]?'on':'',onclick:function(){c.bmTab=x[0];render();}},x[1]);}));
+ var body=c.bmTab==='girq'?await bmGirq():c.bmTab==='girsap'?await bmGirSap():await bmDok();
+ return h('div',{class:'col'},h('div',{class:'sub'},c.bmTab==='girsap'?'GIR yang tercatat di SAP (PR List) tapi belum ada di ledger WMS gudang aktif.':'Hanya untuk dilihat. GIR, IT masuk dan Return dari setiap gudang WMS, dengan No PO yang sudah tersambung. Input dan perbaikan tetap dilakukan gudang masing-masing.'),seg,body);
+}
+/* ---------- GIR di PR List (GIR Reference SAP) yang belum ada di ledger WMS (GirSap.gs) ---------- */
+async function bmGirSap(){
+ var r;try{r=await api('gir.sap');}catch(e){return h('div',{class:'warn'},String(e.message||e).indexOf('tidak boleh')>=0?'Butuh akses GIR.':'Butuh GirSap.gs: '+(e.message||e));}
+ var aman=r.rows.filter(function(x){return x.status==='AMAN';}),cek=r.rows.filter(function(x){return x.status==='CEK';});
+ var info=h('div',{class:'card col',style:{gap:'6px'}},
+  h('div',{class:'row',style:{gap:'6px',flexWrap:'wrap'}},h('span',{class:'pill k'},'Gudang '+r.wh),h('span',{class:'pill '+(r.auto?'g':'k')},r.auto?'Posting otomatis aktif (tiap jam)':'Posting otomatis mati (GIR_SAP_AUTO=N)'),
+   r.snap?h('span',{class:'pill k'},'Stock Today '+r.snap):h('span',{class:'pill r'},'Belum ada Stock Today'),h('span',{class:'pill '+(aman.length?'y':'g')},aman.length+' menunggu posting otomatis'),h('span',{class:'pill '+(cek.length?'r':'g')},cek.length+' perlu dicek')),
+  h('div',{class:'sub small'},'Nomor GIR di kolom GIR Reference PR List yang belum ada di WMS gudang ini. Yang aman diposting otomatis ke ledger tiap jam (PR closed, tanpa PO, tanggal PR setelah Stock Today). Sisanya dicek di sini: Posting (qty bisa dikoreksi sesuai fisik GIR) atau Abaikan.'));
+ var kartu=function(x){
+  var qs={},rows=x.items.map(function(i){var q=h('input',{inputmode:'decimal',value:i.qty,style:{width:'80px',textAlign:'right'}});qs[i.item]=q;
+   return h('tr',null,h('td',null,h('b',null,i.item),h('div',{class:'sub small'},i.name||'')),h('td',{class:'num'},x.status==='CEK'&&r.can?q:fmt(i.qty)),h('td',null,i.uom||''));});
+  return h('div',{class:'pu-card'+(x.status==='CEK'?' telat':'')},
+   h('div',{class:'pu-head'},h('b',{style:{fontSize:'15px'}},'GIR '+x.gir_no),h('span',{class:'pill '+(x.status==='AMAN'?'g':'r')},x.status==='AMAN'?'Aman · diposting otomatis':'Perlu dicek'),h('span',{class:'pill k'},'PR '+x.pr_no),x.pr_date?h('span',{class:'pill k'},dmy(x.pr_date)):null),
+   x.alasan.length?h('div',{class:'sub small'},'Alasan: '+x.alasan.join(' · ')):null,
+   x.gagal?h('div',{class:'warn small'},'Posting otomatis gagal: '+x.gagal):null,
+   h('div',{class:'po-wrap'},table([['Item'],['Qty',1],['Satuan']],rows)),
+   r.can?h('div',{class:'row',style:{gap:'6px',flexWrap:'wrap'}},
+    h('button',{class:'btn sm y2',onclick:function(e){act(e.target,async function(){var items=x.items.map(function(i){return {item:i.item,qty:qs[i.item]?qs[i.item].value:i.qty};});var z=await api('gir.sapPost',{gir_no:x.gir_no,items:items});toast('GIR '+x.gir_no+' masuk ledger'+(z.warns&&z.warns.length?' · '+z.warns[0]:''));render();});}},'Posting ke ledger'),
+    h('button',{class:'btn sm ghost',onclick:function(e){var al=h('input',{placeholder:'Alasan (mis. sudah termasuk Stock Today)'});var m=modal('Abaikan GIR '+x.gir_no,h('div',{class:'col'},field('Alasan',al),h('button',{class:'btn y2',onclick:function(ev){act(ev.target,async function(){await api('gir.sapAbaikan',{gir_no:x.gir_no,alasan:al.value});m.close();toast('GIR '+x.gir_no+' diabaikan');render();});}},'Abaikan')));}},'Abaikan')):null);
+ };
+ var log=r.log&&r.log.length?h('details',null,h('summary',{class:'sub small',style:{cursor:'pointer'}},'Riwayat ('+r.log.length+')'),h('div',{class:'po-wrap'},table([['Waktu'],['GIR'],['Status'],['Item',1],['Qty',1],['Oleh'],['Catatan']],r.log.map(function(l){
+  return h('tr',null,h('td',{class:'small'},String(l.at).slice(0,16)),h('td',null,l.gir_no),h('td',null,h('span',{class:'pill '+(l.status==='GAGAL'?'r':l.status==='ABAIKAN'?'k':'g')},l.status)),h('td',{class:'num'},fmt(l.n_item)),h('td',{class:'num'},fmt(l.qty)),h('td',{class:'small'},l.by||''),h('td',{class:'small'},l.note||''));})))):null;
+ return h('div',{class:'col'},info,
+  r.rows.length?h('div',{class:'col',style:{gap:'10px'}},cek.concat(aman).map(kartu)):h('div',{class:'card'},h('div',{class:'sub'},'Semua GIR di PR List untuk gudang '+r.wh+' sudah ada di WMS.')),log);
+}
+async function bmDok(){
+ var c=C(),f=c.bm=c.bm||{dari:'',sampai:'',wh:'',q:'',po:'',jenis:''};
+ var r;try{r=await api('pur.masuk',f);}catch(e){return h('div',{class:'warn'},e.message);}
+ if(!f.dari)f.dari=r.dari;if(!f.sampai)f.sampai=r.sampai;
+ var d1=dateIn(f.dari),d2=dateIn(f.sampai);
+ var whs=h('div',{class:'chips'},h('span',{class:'sub small',style:{alignSelf:'center'}},'Gudang'),h('i',{class:!f.wh?'on':'',onclick:function(){f.wh='';render();}},'Semua'),
+  r.whs.map(function(w){return h('i',{class:f.wh===w.code?'on':'',onclick:function(){f.wh=w.code;render();}},w.code+(r.per_wh[w.code]!==undefined?' · '+r.per_wh[w.code]:''));}));
+ var fil=h('div',{class:'chips'},h('span',{class:'sub small',style:{alignSelf:'center'}},'Tampilkan'),[['','Semua'],['ada','Sudah ada No PO'],['tanpa','Belum ada No PO']].map(function(x){return h('i',{class:f.po===x[0]?'on':'',onclick:function(){f.po=x[0];render();}},x[1]);}),
+  h('span',{style:{width:'10px'}}),[['','Semua jenis'],['GR','GIR'],['IT','IT masuk'],['RETURN','Return']].map(function(x){return h('i',{class:f.jenis===x[0]?'on':'',onclick:function(){f.jenis=x[0];render();}},x[1]);}));
+ var qi=h('input',{placeholder:'Cari No dokumen, vendor, No PO, item…',value:f.q,style:{flex:'1 1 220px',maxWidth:'360px'}});
+ var go_=function(){f.q=qi.value.trim();f.dari=d1.value;f.sampai=d2.value;render();};qi.onkeydown=function(e){if(e.key==='Enter')go_();};
+ var bar=h('div',{class:'row',style:{gap:'8px',flexWrap:'wrap',alignItems:'center'}},h('span',{class:'sub small'},'Dari'),d1,h('span',{class:'sub small'},'s/d'),d2,qi,h('button',{class:'btn',onclick:go_},'Tampilkan'));
+ var rows=r.rows.map(function(x){
+  return h('tr',{class:'bm-row'},h('td',null,h('b',null,x.doc_no),h('div',{class:'sub small'},x.jenis+(x.type==='IT'&&x.from_wh?' dari '+x.from_wh:''))),h('td',null,x.wh),h('td',null,dmy(x.tgl)),
+   h('td',null,x.party||'-',x.note?h('div',{class:'sub small'},x.note):null),
+   h('td',null,h('div',{class:'sub small'},x.items.slice(0,4).map(function(i){return i.item+' '+fmt(i.qty);}).join(', ')+(x.n_item>4?' +'+(x.n_item-4):''))),
+   h('td',{class:'num'},fmt(x.qty)),
+   h('td',null,x.po.length?x.po.map(function(no){return h('button',{class:'btn sm ghost',style:{marginRight:'4px'},onclick:function(){detailModal(no);}},'PO '+no);}):h('span',{class:'pill '+(x.type==='GR'?'y':'k')},'belum ada No PO')));
+ });
+ return h('div',{class:'col'},whs,fil,bar,
+  h('div',{class:'row',style:{gap:'6px',flexWrap:'wrap'}},h('span',{class:'pill k'},r.ringkas.dok+' dokumen'),h('span',{class:'pill k'},fmt(r.ringkas.qty)+' unit'),r.ringkas.tanpa_po?h('span',{class:'pill y'},r.ringkas.tanpa_po+' GIR belum ada No PO'):null,
+   h('span',{class:'sub small',style:{alignSelf:'center'}},dmy(r.dari)+' s/d '+dmy(r.sampai))),
+  r.gagal.length?h('div',{class:'warn'},'Sebagian gudang tidak terbaca: '+r.gagal.join('; ')):null,
+  h('div',{class:'card po-wrap',style:{padding:0}},table([['Dokumen'],['Gudang'],['Tanggal'],['Vendor / asal'],['Barang'],['Qty',1],['No PO']],rows,{empty:'Tidak ada dokumen masuk pada rentang ini'})),
+  r.total>r.rows.length?h('div',{class:'sub small'},'Menampilkan '+r.rows.length+' dari '+r.total+'. Persempit tanggal atau gudang.'):null);
+}
+async function bmGirq(){
+ var c=C(),f=c.bq=c.bq||{mode:'open',q:''};
+ var r;try{r=await api('pur.girq',f);}catch(e){return h('div',{class:'warn'},e.message);}
+ if(!r.aktif)return h('div',{class:'card'},h('div',{class:'sub'},r.pesan||'GIR Report tidak aktif.'));
+ var K=r.ringkas||{};
+ var modes=h('div',{class:'chips'},[['open','Masih terbuka · '+(K.gir_open||0)],['telat','Lewat '+r.sla+' hari · '+(K.telat||0)],['selesai','Selesai · '+(K.selesai||0)],['all','Semua']].map(function(x){return h('i',{class:f.mode===x[0]?'on':'',onclick:function(){f.mode=x[0];render();}},x[1]);}));
+ var qi=h('input',{placeholder:'Cari No GIR, item, resi…',value:f.q,style:{flex:'1 1 220px',maxWidth:'360px'}});qi.onkeydown=function(e){if(e.key==='Enter'){f.q=qi.value.trim();render();}};
+ var ST={BELUM:['r','Jakarta belum GI'],SEBAGIAN:['y','GI sebagian'],KIRIM:['b','Sudah GI, di jalan'],TERIMA:['g','Diterima'],TUTUP:['k','Ditutup']};
+ var rows=r.rows.map(function(x){
+  return h('tr',{class:'bm-row'},h('td',null,h('b',null,x.gir_no),h('div',{class:'sub small'},dmy(x.date)+' · '+x.umur+' hari')),
+   h('td',null,x.telat?h('span',{class:'pill r'},'Lewat '+r.sla+' hari'):x.selesai?h('span',{class:'pill g'},'Selesai'):h('span',{class:'pill y'},x.n_open+' baris terbuka')),
+   h('td',null,h('div',{class:'sub small'},x.lines.slice(0,5).map(function(l){var t=ST[l.st]||['k',l.st];return l.item+' '+fmt(l.qty_gi)+'/'+fmt(l.qty_req)+' ('+t[1]+')';}).join(' · ')+(x.n_baris>5?' · +'+(x.n_baris-5):''))),
+   h('td',null,(x.resi||[]).join(', ')||'-'),
+   h('td',null,x.wms?h('span',{class:'pill g'},x.wms.doc_no):h('span',{class:'sub small'},'-')));
+ });
+ return h('div',{class:'col'},h('div',{class:'sub small'},'Permintaan barang gudang '+r.wh+' ke Jakarta (diambil dari GIR Report gudang '+r.wh+'). Hanya baca.'),modes,
+  h('div',{class:'row',style:{gap:'8px'}},qi,h('button',{class:'btn',onclick:function(){f.q=qi.value.trim();render();}},'Cari')),
+  h('div',{class:'card po-wrap',style:{padding:0}},table([['GIR'],['Status'],['Barang (GI / diminta)'],['Resi'],['Sudah masuk WMS']],rows,{empty:'Tidak ada GIR pada tampilan ini'})),
+  r.total>r.rows.length?h('div',{class:'sub small'},'Menampilkan '+r.rows.length+' dari '+r.total+'.'):null);
+}
+
+/* ================= Pembayaran PO (Finance) ================= */
+var BAYAR_ST={BELUM:'Belum dibayar',PROSES:'Proses pembayaran',TAHAN:'Ditahan',DP:'DP / bayar sebagian',LUNAS:'Lunas'};
+function bayarModal(o,done){
+ var cur=(o.bayar&&o.bayar.status)||'';
+ var tg=dateIn(o.bayar&&o.bayar.tgl||''),jt=dateIn(o.bayar&&o.bayar.jatuh_tempo||'');if(!(o.bayar&&o.bayar.tgl))tg.value='';if(!(o.bayar&&o.bayar.jatuh_tempo))jt.value='';
+ var jm=h('input',{inputmode:'decimal',placeholder:'Jumlah dibayar (opsional untuk lunas)'}),bk=h('input',{placeholder:'No bukti / voucher'});
+ var mt=h('select',null,h('option',{value:''},'Metode…'),(o.metode||['Transfer','Giro','Kartu kredit / e-commerce','Tunai','Lain-lain']).map(function(x){return h('option',{value:x},x);}));
+ var al=h('select',null,h('option',{value:''},'Alasan ditahan…'),(o.alasan_tahan||['Menunggu invoice / faktur','Menunggu GIR / bukti terima','Qty atau harga tidak sesuai','Menunggu approval','Lain-lain']).map(function(x){return h('option',{value:x},x);}));
+ var nt=h('input',{placeholder:'Catatan untuk purchasing (opsional)'});
+ var chips=h('div',{class:'chips'}),box=h('div',{class:'col'});
+ function paint(){
+  chips.replaceChildren.apply(chips,Object.keys(BAYAR_ST).map(function(k){return h('i',{class:cur===k?'on':'',onclick:function(){cur=k;paint();}},BAYAR_ST[k]);}));
+  var bayar=cur==='LUNAS'||cur==='DP';
+  box.replaceChildren(
+   bayar?h('div',{class:'form'},field('Tanggal bayar',tg),field('No bukti / voucher',bk),field('Metode',mt)):null,
+   cur==='DP'||cur==='LUNAS'?field(cur==='DP'?'Jumlah DP / dibayar':'Jumlah dibayar',jm):null,
+   cur&&cur!=='LUNAS'?field('Jatuh tempo',jt):null,
+   cur==='TAHAN'?field('Alasan ditahan',al):null,
+   field('Catatan',nt));
+ }
+ paint();
+ var m=modal('Pembayaran PO '+o.po_no,h('div',{class:'col'},
+  h('div',{class:'sub'},'Status ini tampil di Monitoring PO dan Lacak PO, dan purchasing dikabari lewat WhatsApp setiap status berubah.'),
+  chips,box,
+  h('button',{class:'btn y2',onclick:function(e){act(e.target,async function(){
+   if(!cur)throw new Error('Pilih status pembayaran');
+   await api('pay.set',{po_no:o.po_no,status:cur,tgl:tg.value,jumlah:jm.value,no_bukti:bk.value,metode:mt.value,jatuh_tempo:jt.value,alasan:al.value,note:nt.value});
+   m.close();toast('Pembayaran PO '+o.po_no+': '+BAYAR_ST[cur]);done&&done();});}},'Simpan')));
+}
+async function bayar(){
+ var c=S.cache.pay=S.cache.pay||{mode:'perlu',wh:'',q:''};
+ var r=await api('pay.list',c),K=r.ringkas;
+ var tiles=h('div',{class:'po-tiles'},[['perlu','Belum lunas',K.semua-(K.lunas||0),'warn'],['belum','Belum ada / belum bayar',(K.kosong||0)+(K.belum||0),''],['tahan','Ditahan',K.tahan||0,(K.tahan?'bad':'')],['dp','Proses / DP',(K.proses||0)+(K.dp||0),''],['lunas','Lunas',K.lunas||0,'ok']]
+  .map(function(x){return h('div',{class:'po-tile '+(x[3]||'')+(c.mode===x[0]?' on':''),onclick:function(){c.mode=x[0];render();}},h('div',{class:'l'},x[1]),h('div',{class:'v'},fmt(x[2])));}));
+ var whs=Object.keys(r.per_wh).sort();
+ var whChips=h('div',{class:'chips'},h('span',{class:'sub small',style:{alignSelf:'center'}},'Gudang'),h('i',{class:!c.wh?'on':'',onclick:function(){c.wh='';render();}},'Semua'),
+  whs.map(function(w){return h('i',{class:c.wh===w?'on':'',title:w,onclick:function(){c.wh=w;render();}},((r.wh_nama&&r.wh_nama[w])?r.wh_nama[w]:w)+' · '+r.per_wh[w]);}));
+ var qi=h('input',{placeholder:'Cari No PO, SO, customer, item, No bukti…',value:c.q,style:{flex:'1 1 260px',maxWidth:'420px'}});qi.onkeydown=function(e){if(e.key==='Enter'){c.q=qi.value.trim();render();}};
+ var rows=r.rows.map(function(x){
+  return h('tr',null,h('td',null,h('b',null,x.po_no),h('div',{class:'sub small'},dmy(x.po_date)+' · '+x.umur+' hari')),h('td',null,x.wh||'-'),
+   h('td',null,x.customer||'-',x.so_no?h('div',{class:'sub small'},'SO '+x.so_no):null),
+   h('td',null,h('div',{class:'sub small'},x.item1+(x.n_item>1?' +'+(x.n_item-1):''))),
+   h('td',null,h('span',{class:'pill '+(x.full?'g':x.rcv>0?'y':'k')},x.terima)),
+   h('td',null,x.bayar?bayarPill(x.bayar,true):h('span',{class:'sub small'},'belum diisi'),x.bayar&&x.bayar.jatuh_tempo&&x.bayar.status!=='LUNAS'?h('div',{class:'sub small'},'jatuh tempo '+dmy(x.bayar.jatuh_tempo)):null),
+   h('td',null,h('button',{class:'btn sm y2',onclick:function(){bayarModal({po_no:x.po_no,bayar:x.bayar,metode:r.metode,alasan_tahan:r.alasan_tahan},render);}},'Update')));
+ });
+ return h('div',{class:'scr'},h('div',null,h('h1',null,'Pembayaran PO'),h('div',{class:'sub'},'Status pembayaran PO vendor dari Finance. Purchasing dan gudang melihatnya di Monitoring PO dan Lacak PO. Urutan atas: lewat jatuh tempo, ditahan, lalu barang sudah diterima tapi belum ada status.')),
+  tiles,whChips,h('div',{class:'row',style:{gap:'8px'}},qi,h('button',{class:'btn',onclick:function(){c.q=qi.value.trim();render();}},'Cari')),
+  h('div',{class:'card po-wrap',style:{padding:0}},table([['PO'],['Gudang'],['Customer / SO'],['Barang'],['Penerimaan'],['Status bayar'],['']],rows,{empty:'Tidak ada PO pada tampilan ini'})),
+  r.total>r.rows.length?h('div',{class:'sub small'},'Menampilkan '+r.rows.length+' dari '+r.total+'. Persempit dengan pencarian.'):null);
+}
+window.PO={screen:screen,grPatch:grPatch,itPatch:itPatch,weekRange:weekRange,lacak:lacak,detailModal:detailModal,bayar:bayar};
+})();
+</script>

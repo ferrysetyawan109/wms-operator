@@ -1,0 +1,128 @@
+<script>
+/* Mod_manual.html - dimuat oleh loadMod('manual') di Index.html. Jangan diubah namanya. */
+const MN_KAT=[['KARDUS','Packing Tools'],['ATK','ATK'],['SOUVENIR','Souvenir & sample']],MN_PER=['Sample','Service','Hadiah customer','Pemakaian internal','Packing','Pembelian','Saldo awal'];
+const mnNum=v=>fmt(v);
+function manualForm(dir,kat,items,done){
+ const isIn=dir==='IN',kt=h('select',null,MN_KAT.map(k=>h('option',{value:k[0],selected:k[0]===kat},k[1]))),tg=dateIn(),
+  it=h('input',{placeholder:'Nama barang, mis. Payung',list:'mnitems',autocomplete:'off'}),dl=h('datalist',{id:'mnitems'},items.map(x=>h('option',{value:x.item}))),
+  qy=h('input',{inputmode:'decimal',placeholder:'0'}),um=h('input',{placeholder:'pcs',value:'pcs',style:{maxWidth:'110px'}}),
+  tj=h('input',{placeholder:isIn?'Supplier / asal (boleh kosong)':'Customer / penerima, mis. PT Hanwa'}),
+  pr=h('input',{placeholder:isIn?'Pembelian / Saldo awal':'Sample / Service / Hadiah…',list:'mnper',value:isIn?'Pembelian':'',autocomplete:'off'}),pl=h('datalist',{id:'mnper'},MN_PER.map(x=>h('option',{value:x}))),
+  dn=h('input',{placeholder:'No DO (jika ada)'}),nt=h('input',{placeholder:'Catatan (boleh kosong)'}),hint=h('div',{class:'sub small'});
+ const find=()=>items.find(x=>x.item.toLowerCase().replace(/\s+/g,' ')===it.value.trim().toLowerCase().replace(/\s+/g,' '));
+ const upd=()=>{const x=find(),q=Number(String(qy.value).replace(',','.'))||0;if(x){um.value=x.uom||um.value;hint.textContent='Sisa sekarang '+mnNum(x.sisa)+' '+x.uom+(q>0?' → setelah transaksi '+mnNum(x.sisa+(isIn?q:-q))+' '+x.uom:'');hint.style.color=!isIn&&q>x.sisa?'var(--r,#b3261e)':'';}else hint.textContent=it.value.trim()?(isIn?'Barang baru, akan dibuat otomatis.':'Barang belum ada di stok kategori ini.'):'';};
+ it.oninput=upd;qy.oninput=upd;
+ kt.onchange=async()=>{try{const r=await api('manual.list',{kategori:kt.value});items=r.items;dl.replaceChildren(...items.map(x=>h('option',{value:x.item})));upd();}catch(e){toast(e.message,true);}};
+ const m=modal(isIn?'Barang masuk':'Barang keluar',h('div',{class:'col'},dl,pl,h('div',{class:'form'},field('Kategori',kt),field('Tanggal',tg),field('Nama barang',it),field('Jumlah',qy),field('Satuan',um),field(isIn?'Asal':'Customer / penerima',tj),field('Peruntukan',pr),!isIn&&field('No DO',dn),field('Catatan',nt)),hint,
+  h('div',{class:'row end'},h('button',{class:'btn y2',onclick:e=>act(e.target,async()=>{const r=await api('manual.save',{kategori:kt.value,dir,date:tg.value,item:it.value,qty:qy.value,uom:um.value,tujuan:tj.value,peruntukan:pr.value,do_no:dn.value,note:nt.value});m.close();toast((isIn?'Masuk':'Keluar')+' dicatat. Sisa '+r.item+': '+mnNum(r.sisa)+' '+r.uom);done(kt.value);})},isIn?'Simpan barang masuk':'Simpan barang keluar'))));
+}
+function manualPrint(r,kat,per){
+ const rows=r.rows.filter(x=>!x.void).slice().reverse(),katName=(MN_KAT.find(k=>k[0]===kat)||[0,kat])[1];
+ const sheet=h('div',{class:'sheet mnp',id:'printarea'},h('div',{class:'mfhead'},h('div',{class:'lbox',style:{width:'84px',height:'54px',border:'1px solid var(--line)'}},h('img',{src:LOGO_IMG,alt:'',style:{width:'70px'}})),h('div',null,h('div',{style:{font:"700 22px 'Barlow Condensed',sans-serif",letterSpacing:'.04em',textTransform:'uppercase',color:'var(--g)'}},CO.name),h('div',{class:'small'},coAddr()))),
+  h('div',{class:'row',style:{justifyContent:'space-between',borderTop:'2px solid var(--g)',marginTop:'8px',paddingTop:'8px'}},h('div',null,h('div',{style:{font:"700 20px 'Barlow Condensed',sans-serif",textTransform:'uppercase'}},'Kartu stok manual · '+katName),h('div',{class:'sub'},per)),h('div',{style:{textAlign:'right'},class:'sub'},'Dicetak '+dmy(today()))),
+  h('table',{class:'mnt'},h('thead',null,h('tr',null,['No','Tanggal','Nama barang','Masuk','Keluar','Satuan','Customer / penerima','Peruntukan','No DO','Sisa stok'].map((t,i)=>h('th',{class:i===0||(i>=3&&i<=4)||i===9?'num':''},t)))),
+   h('tbody',null,rows.length?rows.map((x,i)=>h('tr',null,h('td',{class:'num'},i+1),h('td',null,dmy(x.mv_date)),h('td',null,x.item),h('td',{class:'num'},x.qty_in?mnNum(x.qty_in):''),h('td',{class:'num'},x.qty_out?mnNum(x.qty_out):''),h('td',null,x.uom),h('td',null,x.tujuan),h('td',null,x.peruntukan),h('td',null,x.do_no),h('td',{class:'num'},h('b',null,mnNum(x.sisa))))):h('tr',null,h('td',{colspan:10,class:'sub'},'Tidak ada transaksi'))),
+   rows.length>0&&h('tfoot',null,h('tr',null,h('td',{colspan:3},h('b',null,'Total periode')),h('td',{class:'num'},h('b',null,mnNum(r.total_masuk))),h('td',{class:'num'},h('b',null,mnNum(r.total_keluar))),h('td',{colspan:5})))),
+  r.items.length>0&&h('div',{style:{marginTop:'12px'}},h('b',null,'Sisa stok saat ini: '),r.items.map(x=>x.item+' '+mnNum(x.sisa)+' '+x.uom).join(' · ')),
+  h('div',{class:'sign'},h('div',null,'Dibuat oleh (Admin)'),h('div',null,'Diketahui (Manager)')));
+ const mm=modal('Cetak kartu stok',h('div',{class:'col'},sheet,h('div',{class:'row'},h('button',{class:'btn y2',onclick:()=>printNow('@page{size:A4 landscape;margin:10mm}')},'Cetak'),h('button',{class:'btn ghost',onclick:()=>mm.close()},'Tutup'))));
+}
+function manualDaily(kat0){
+ const kt=h('select',null,MN_KAT.map(k=>h('option',{value:k[0],selected:k[0]===kat0},k[1]))),tg=dateIn(),hide=h('input',{type:'checkbox'}),box=h('div',{class:'col'});tg.value=today();
+ const draw=async()=>{box.replaceChildren(h('div',{class:'sub'},'Memuat…'));
+  try{const r=await api('manual.harian',{kategori:kt.value,date:tg.value||today()}),katName=(MN_KAT.find(k=>k[0]===r.kategori)||[0,r.kategori])[1];
+   const rows=r.rows.filter(x=>!hide.checked||x.awal!==0||x.bergerak||x.akhir!==0);
+   const th=['No','Nama barang','Satuan','Saldo awal','Masuk','Keluar','Saldo akhir','Stok fisik','Selisih','Paraf'];
+   const sheet=h('div',{class:'sheet mnp',id:'printarea'},h('div',{class:'mfhead'},h('div',{class:'lbox',style:{width:'84px',height:'54px',border:'1px solid var(--line)'}},h('img',{src:LOGO_IMG,alt:'',style:{width:'70px'}})),h('div',null,h('div',{style:{font:"700 22px 'Barlow Condensed',sans-serif",letterSpacing:'.04em',textTransform:'uppercase',color:'var(--g)'}},CO.name),h('div',{class:'small'},coAddr()))),
+    h('div',{class:'row',style:{justifyContent:'space-between',borderTop:'2px solid var(--g)',marginTop:'8px',paddingTop:'8px'}},h('div',null,h('div',{style:{font:"700 20px 'Barlow Condensed',sans-serif",textTransform:'uppercase'}},'Kartu stok harian · '+katName),h('div',{class:'sub'},'Gudang '+r.wh+' · tanggal '+dmy(r.date))),h('div',{style:{textAlign:'right'},class:'sub'},'Dicetak '+dmy(today()))),
+    h('table',{class:'mnt'},h('thead',null,h('tr',null,th.map((t,i)=>h('th',{class:i===0||(i>=3&&i<=8)?'num':''},t)))),
+     h('tbody',null,rows.length?rows.map((x,i)=>h('tr',null,h('td',{class:'num'},i+1),h('td',null,x.item),h('td',null,x.uom),h('td',{class:'num'},mnNum(x.awal)),h('td',{class:'num'},x.masuk?'+'+mnNum(x.masuk):''),h('td',{class:'num'},x.keluar?'−'+mnNum(x.keluar):''),h('td',{class:'num'},h('b',null,mnNum(x.akhir))),h('td',{class:'num',style:{minWidth:'70px'}},''),h('td',{class:'num',style:{minWidth:'60px'}},''),h('td',{style:{minWidth:'60px'}},''))):h('tr',null,h('td',{colspan:10,class:'sub'},'Belum ada barang'))),
+     rows.length>0&&h('tfoot',null,h('tr',null,h('td',{colspan:4},h('b',null,'Total hari ini')),h('td',{class:'num'},h('b',null,mnNum(r.total_masuk))),h('td',{class:'num'},h('b',null,mnNum(r.total_keluar))),h('td',{colspan:4})))),
+    r.detail.length>0&&h('div',{style:{marginTop:'12px'}},h('b',null,'Rincian transaksi'),h('table',{class:'mnt',style:{marginTop:'4px'}},h('thead',null,h('tr',null,['Barang','Masuk','Keluar','Customer / penerima','Peruntukan','No DO','Catatan','Oleh'].map((t,i)=>h('th',{class:i===1||i===2?'num':''},t)))),
+     h('tbody',null,r.detail.map(x=>h('tr',null,h('td',null,x.item),h('td',{class:'num'},x.qty_in?mnNum(x.qty_in):''),h('td',{class:'num'},x.qty_out?mnNum(x.qty_out):''),h('td',null,x.tujuan),h('td',null,x.peruntukan),h('td',null,x.do_no),h('td',null,x.note),h('td',null,x.by)))))),
+    h('div',{class:'sign'},h('div',null,'Dibuat oleh (Admin)'),h('div',null,'Diketahui (Manager)')));
+   box.replaceChildren(sheet);
+  }catch(e){box.replaceChildren(h('div',{class:'warn'},e.message));}};
+ kt.onchange=draw;tg.onchange=draw;hide.onchange=draw;
+ const mm=modal('Kartu stok harian',h('div',{class:'col'},h('div',{class:'form'},field('Kategori',kt),field('Tanggal',tg)),h('label',{class:'row',style:{gap:'6px'}},hide,h('span',{class:'sub small'},'Sembunyikan barang yang stoknya 0 dan tidak bergerak')),box,
+  h('div',{class:'row'},h('button',{class:'btn y2',onclick:()=>printNow('@page{size:A4 landscape;margin:10mm}')},'Cetak'),h('button',{class:'btn ghost',onclick:()=>mm.close()},'Tutup'))));
+ draw();
+}
+function manualRekap(kat0){
+ const kt=h('select',null,MN_KAT.map(k=>h('option',{value:k[0],selected:k[0]===kat0},k[1]))),box=h('div',{class:'col'});
+ const draw=async()=>{box.replaceChildren(h('div',{class:'sub'},'Memuat…'));try{const r=await api('manual.rekap',{kategori:kt.value});
+  const csv=()=>dlCsv('rekap_stok_manual_'+kt.value.toLowerCase()+'_'+today()+'.csv',[['Barang','Satuan'].concat(r.wh.map(w=>w.code),['Total'])].concat(r.rows.map(x=>[x.item,x.uom].concat(x.per,[x.total]))));
+  box.replaceChildren(table([['Barang'],['Satuan']].concat(r.wh.map(w=>[w.code+' '+w.name,1]),[['Total',1]]),r.rows.map(x=>h('tr',null,h('td',{style:{minWidth:'230px'}},h('b',null,x.item)),h('td',null,x.uom),x.per.map(v=>h('td',{class:'num',style:v<=0?{color:'var(--mut)'}:null},mnNum(v))),h('td',{class:'num'},h('b',null,mnNum(x.total)))))),h('div',null,h('button',{class:'btn ghost',onclick:csv},'CSV')));
+ }catch(e){box.replaceChildren(h('div',{class:'warn'},e.message));}};
+ kt.onchange=draw;const mm=modal('Rekap stok manual per gudang',h('div',{class:'col'},h('div',{class:'sub'},'Hanya gudang yang boleh kamu akses. Stok awal, masuk dan keluar tetap dicatat di gudang masing-masing.'),field('Kategori',kt),box,h('div',{class:'row'},h('button',{class:'btn ghost',onclick:()=>mm.close()},'Tutup'))));draw();
+}
+function manualBulk(done){
+ const ta=h('textarea',{rows:9,placeholder:'Item Description\tQty\tUOM\nLAKBAN BENING 2 INCH\t12\tROLL\nPayung\t54',style:{width:'100%',fontFamily:'monospace',fontSize:'12.5px'}}),tg=dateIn(),box=h('div',{class:'col'}),sv=h('button',{class:'btn y2',disabled:true},'Simpan saldo awal');let ready=false;
+ const katName=k=>(MN_KAT.find(x=>x[0]===k)||[0,k])[1];
+ const show=r=>{box.replaceChildren(h('div',{class:r.n_salah?'warn':'sub'},r.n_ok+' baris siap'+(r.n_skip?' · '+r.n_skip+' dilewati (sudah punya saldo awal)':'')+(r.n_kosong?' · '+r.n_kosong+' baris Qty kosong dilewati':'')+(r.n_salah?' · '+r.n_salah+' perlu diperbaiki':'')+' · gudang '+r.wh),
+  table([['Barang'],['Kategori'],['Qty',1],['Satuan'],['Status']],r.rows.map(x=>h('tr',{style:!x.ok?{opacity:.75}:null},h('td',null,h('b',null,x.item||x.raw)),h('td',null,x.kategori?katName(x.kategori)+(x.preset?'':' (barang baru)'):''),h('td',{class:'num'},x.qty!==undefined?mnNum(x.qty):''),h('td',null,x.uom||''),h('td',null,x.ok?h('span',{class:'pill g'},r.dry?'Siap':'Tersimpan'):h('span',{class:'pill '+(x.skip?'y':'r')},x.msg))))));};
+ const prev=async()=>{const r=await api('manual.bulk',{text:ta.value,date:tg.value,dry:true});show(r);ready=r.n_ok>0;sv.disabled=!ready;};
+ sv.onclick=e=>act(e.target,async()=>{if(!ready)return;const r=await api('manual.bulk',{text:ta.value,date:tg.value});show(r);sv.disabled=true;ready=false;toast(r.saved+' saldo awal tersimpan di '+r.wh);done&&done();});
+ ta.oninput=()=>{ready=false;sv.disabled=true;};
+ const mm=modal('Impor saldo awal · '+S.wh,h('div',{class:'col'},h('div',{class:'sub'},'Tempel isi sheet template (blok dari judul kolom sampai baris terakhir, kolom Item Description, Qty, UOM, Remaks dikenali otomatis; baris tanpa Qty dilewati). Satu sheet per tempelan: Material Packaging lalu Souvenir. Barang dicocokkan dengan daftar bawaan; yang belum ada dibuat baru. Masuk ke gudang yang sedang aktif ('+S.wh+') dengan peruntukan Saldo awal. Barang yang sudah punya saldo awal dilewati, jadi aman bila terklik dua kali.'),field('Tanggal saldo awal',tg),ta,
+  h('div',{class:'row'},h('button',{class:'btn',onclick:e=>act(e.target,prev)},'Pratinjau'),sv,h('button',{class:'btn ghost',onclick:()=>mm.close()},'Tutup')),box));
+}
+function manualLink(){
+ const box=h('div',{class:'col'});const mm=modal('Link inventory untuk gudang lain',box);
+ api('manual.link').then(r=>{const url=r.url||'';const inp=h('input',{value:url,readonly:true,onclick:e=>e.target.select(),style:{width:'100%'}});
+  box.replaceChildren(h('div',{class:'sub'},'Kirim link ini ke staf gudang lain. Mereka login dengan email + PIN akunnya sendiri dan hanya melihat menu Stok Manual untuk gudangnya (saldo awal, barang masuk dan keluar tercatat per gudang).'),
+   url?h('div',{class:'row'},inp,h('button',{class:'btn y2',onclick:async()=>{try{await navigator.clipboard.writeText(url);toast('Link disalin');}catch(e){inp.select();toast('Tekan Ctrl+C untuk menyalin',true);}}},'Salin')):h('div',{class:'warn'},'Link belum bisa dibuat. Deploy aplikasi sebagai Web app dulu, lalu buka lagi.'),
+   h('div',{class:'sub small'},'Langkah akun: klik namamu di pojok kiri bawah → Pengguna → tambah pengguna dengan peran INVENTORY, isi kolom gudang dengan kode gudangnya (mis. WBJ35 atau WBJ11), lalu beri PIN. Link ini mengikuti deployment yang sedang aktif; bila kamu membuat deployment baru, ambil link lagi dari sini.'),
+   h('div',{class:'row'},h('button',{class:'btn ghost',onclick:()=>mm.close()},'Tutup')));}).catch(e=>box.replaceChildren(h('div',{class:'warn'},e.message)));
+}
+SCREENS.manual=async function(){
+ const C=S.cache,kat=C.mnKat||'KARDUS',item=C.mnItem||'',from=C.mnFrom||'',to=C.mnTo||'',q=C.mnQ||'';
+ const r=await api('manual.list',{kategori:kat,item:item||undefined,from:from||undefined,to:to||undefined,q:q||undefined}),all=item||from||to||q?await api('manual.list',{kategori:kat}):r;
+ const reload=k=>{if(k)C.mnKat=k;render();};
+ const seg=h('div',{class:'seg'},MN_KAT.map(k=>h('button',{class:kat===k[0]?'on':'',onclick:()=>{C.mnKat=k[0];C.mnItem='';render();}},k[1])));
+ const per=(from||to?dmy(from||'')+' s/d '+dmy(to||today()):'Semua tanggal')+(item?' · '+item:'');
+ const cards=h('div',{class:'form',style:{gridTemplateColumns:'repeat(auto-fill,minmax(170px,1fr))'}},all.items.length?all.items.map(x=>h('div',{class:'card',style:{cursor:'pointer',outline:item===x.item?'2px solid var(--g)':''},onclick:()=>{C.mnItem=item===x.item?'':x.item;render();}},h('div',{class:'sub small'},x.item),h('div',{style:{font:"700 28px 'Barlow Condensed',sans-serif",color:x.sisa<=0?'var(--r,#b3261e)':'var(--ink)'}},mnNum(x.sisa),h('span',{class:'sub small'},' '+x.uom)),h('div',{class:'sub small'},'masuk '+mnNum(x.masuk)+' · keluar '+mnNum(x.keluar)))):h('div',{class:'card sub'},'Belum ada barang. Mulai dengan “Barang masuk” (isi saldo awal).'));
+ const di=dateIn(from);di.value=from;di.onchange=()=>{C.mnFrom=di.value;render();};const dt=dateIn(to);dt.value=to;dt.onchange=()=>{C.mnTo=dt.value;render();};
+ const si=h('select',null,h('option',{value:''},'Semua barang'),all.items.map(x=>h('option',{value:x.item,selected:x.item===item},x.item)));si.onchange=()=>{C.mnItem=si.value;render();};
+ const qi=h('input',{placeholder:'Cari customer, peruntukan, no DO…',value:q,style:{maxWidth:'260px'}});qi.onkeydown=e=>{if(e.key==='Enter'){C.mnQ=qi.value.trim();render();}};
+ const csv=()=>dlCsv('stok_manual_'+kat.toLowerCase()+'_'+today()+'.csv',[['Tanggal','Barang','Masuk','Keluar','Satuan','Customer / penerima','Peruntukan','No DO','Sisa stok','Catatan','Oleh','Status']].concat(r.rows.slice().reverse().map(x=>[x.mv_date,x.item,x.qty_in||'',x.qty_out||'',x.uom,x.tujuan,x.peruntukan,x.do_no,x.sisa,x.note,x.by,x.void?'BATAL: '+x.void_reason:''])));
+ const tbl=table([['Tanggal'],['Barang'],['Masuk',1],['Keluar',1],['Sisa',1],['Customer / penerima'],['Peruntukan'],['No DO'],['Oleh'],['']],r.rows.map(x=>h('tr',{style:x.void?{opacity:.5,textDecoration:'line-through'}:null,title:x.void?'Dibatalkan: '+x.void_reason:(x.note||'')},h('td',null,dmy(x.mv_date)),h('td',null,h('b',null,x.item)),h('td',{class:'num'},x.qty_in?h('span',{style:{color:'var(--g)'}},'+'+mnNum(x.qty_in)):''),h('td',{class:'num'},x.qty_out?h('span',{style:{color:'var(--r,#b3261e)'}},'−'+mnNum(x.qty_out)):''),h('td',{class:'num'},h('b',null,mnNum(x.sisa)),' '+x.uom),h('td',null,x.tujuan),h('td',null,x.peruntukan),h('td',null,x.do_no),h('td',{class:'sub small'},x.by),h('td',null,!x.void&&can('void')&&h('button',{class:'btn sm ghost',onclick:()=>{const rs=h('input',{placeholder:'Alasan pembatalan (wajib)'});const m=modal('Batalkan transaksi',h('div',{class:'col'},h('div',null,x.item+' · '+(x.qty_in?'masuk ':'keluar ')+mnNum(x.qty_in||x.qty_out)+' · '+dmy(x.mv_date)),field('Alasan',rs),h('button',{class:'btn y2',onclick:e=>act(e.target,async()=>{await api('manual.void',{id:x.mv_id,reason:rs.value});m.close();toast('Dibatalkan');render();})},'Batalkan')));}},'Batal')))),{empty:'Belum ada transaksi'});
+ return h('div',{class:'scr'},h('div',{class:'row',style:{justifyContent:'space-between'}},h('div',null,h('h1',null,'Stok Manual · '+S.wh),h('div',{class:'sub'},'Packing Tools (kardus, lakban, wrap) dan souvenir / sample di luar SAP, terpisah per gudang. Diisi manual lewat form masuk dan keluar; sisa stok dihitung otomatis per barang.')),seg),
+  h('div',{class:'row'},h('button',{class:'btn y2',onclick:()=>manualForm('OUT',kat,all.items,reload)},'− Barang keluar'),h('button',{class:'btn',onclick:()=>manualForm('IN',kat,all.items,reload)},'+ Barang masuk'),h('button',{class:'btn ghost',onclick:()=>manualPrint(r,kat,per)},'Cetak'),h('button',{class:'btn ghost',onclick:()=>manualBulk(()=>render())},'Impor saldo awal'),can('users')&&h('button',{class:'btn ghost',onclick:manualLink},'Link inventory'),h('button',{class:'btn ghost',onclick:()=>manualDaily(kat)},'Kartu stok harian'),(S.whs||[]).length>1&&h('button',{class:'btn ghost',onclick:()=>manualRekap(kat)},'Rekap per gudang'),h('button',{class:'btn ghost',onclick:csv},'CSV')),
+  cards,h('div',{class:'row'},si,h('span',{class:'sub small'},'Dari'),di,h('span',{class:'sub small'},'s/d'),dt,qi,(item||from||to||q)&&h('button',{class:'btn sm ghost',onclick:()=>{C.mnItem='';C.mnFrom='';C.mnTo='';C.mnQ='';render();}},'Reset')),
+  h('div',{class:'sub small'},r.total+' transaksi · masuk '+mnNum(r.total_masuk)+' · keluar '+mnNum(r.total_keluar)),tbl);
+};
+const PK_CAT=[['KARDUS','Kardus & packing','var(--b)'],['ATK','ATK','#c99a00'],['SOUVENIR','Souvenir','var(--g)']];
+SCREENS.pakai=async function(){
+ const C=S.cache,days=C.pkDays||14,to=C.pkTo||today(),wh=C.pkWh||'ALL',cf=C.pkCat||'';
+ const r=await api('manual.dash',{days,to,wh});
+ const nm=k=>(PK_CAT.find(c=>c[0]===k)||[0,k])[1],col=k=>(PK_CAT.find(c=>c[0]===k)||[0,0,'var(--mut)'])[2];
+ const tile=k=>{const q=r.kpi[k],d=q.hari-q.kemarin;return h('div',{class:'ddt',style:{borderLeftColor:col(k),borderLeftWidth:'6px'}},h('div',{class:'ddl'},nm(k)),h('div',{class:'ddv'},fmt(q.hari)),h('div',{class:'dds'},'keluar pada '+dmy(r.to)),h('div',{class:'dds'},(d===0?'sama dengan':d>0?'naik '+fmt(d)+' dari':'turun '+fmt(-d)+' dari')+' hari sebelumnya ('+fmt(q.kemarin)+')'),h('div',{class:'dds'},r.days+' hari: '+fmt(q.periode)+' · '+q.trx+' transaksi'));};
+ // grafik batang bertumpuk per hari (SVG, satu skala)
+ const W=720,H=220,L=36,B=26,T=10,mx=Math.max(1,...r.harian.map(d=>PK_CAT.reduce((s,c)=>s+d[c[0]],0))),bw=(W-L)/r.harian.length,ph=H-B-T;
+ const ns='http://www.w3.org/2000/svg',se=(t,a)=>{const e=document.createElementNS(ns,t);Object.entries(a||{}).forEach(([k,v])=>e.setAttribute(k,v));return e;};
+ const svg=se('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Pemakaian harian kardus, ATK, souvenir',style:'width:100%;height:auto;display:block'});
+ [0,.5,1].forEach(f=>{const y=T+ph-ph*f;svg.append(se('line',{x1:L,x2:W,y1:y,y2:y,stroke:'currentColor','stroke-opacity':'.15'}));const t=se('text',{x:L-4,y:y+4,'text-anchor':'end','font-size':'10',fill:'currentColor','fill-opacity':'.6'});t.textContent=fmt(Math.round(mx*f));svg.append(t);});
+ r.harian.forEach((d,i)=>{let y=T+ph;const x0=L+i*bw+bw*.15,w=bw*.7,g=se('g',{});const tt=se('title');tt.textContent=dmy(d.date)+' · '+PK_CAT.map(c=>nm(c[0])+' '+fmt(d[c[0]])).join(' · ');g.append(tt);
+  PK_CAT.forEach(c=>{const v=d[c[0]];if(!v)return;const hh=v/mx*ph;y-=hh;g.append(se('rect',{x:x0,y,width:w,height:hh,fill:c[2]}));});
+  svg.append(g);if(r.harian.length<=16||i%Math.ceil(r.harian.length/14)===0){const t=se('text',{x:x0+w/2,y:H-8,'text-anchor':'middle','font-size':'10',fill:'currentColor','fill-opacity':'.7'});t.textContent=d.date.slice(8)+'/'+d.date.slice(5,7);svg.append(t);}});
+ const legend=h('div',{class:'row small',style:{gap:'14px'}},PK_CAT.map(c=>h('span',null,h('span',{style:{display:'inline-block',width:'10px',height:'10px',background:c[2],marginRight:'6px',borderRadius:'2px'}}),c[1])));
+ // sparkline kecil per barang
+ const spark=a=>{const m=Math.max(1,...a),w=70,hh=20,p=a.map((v,i)=>(i*(w/Math.max(1,a.length-1))).toFixed(1)+','+(hh-2-(v/m)*(hh-4)).toFixed(1)).join(' ');const s=se('svg',{viewBox:'0 0 '+w+' '+hh,style:'width:70px;height:20px'});s.append(se('polyline',{points:p,fill:'none',stroke:'currentColor','stroke-width':'1.5'}));return s;};
+ const items=r.items.filter(i=>!cf||i.kat===cf);
+ const chip=(k,l)=>h('button',{class:'btn sm '+((cf||'')===k?'y2':'ghost'),onclick:()=>{C.pkCat=k;render();}},l);
+ const csv=()=>dlCsv('pemakaian_'+r.from+'_'+r.to+'.csv',[['Kategori','Barang','Satuan','Keluar hari ini','Keluar '+r.days+' hari','Sisa stok'].concat(r.dates)].concat(r.items.map(i=>[nm(i.kat),i.item,i.uom,i.hari,i.keluar,i.sisa].concat(i.seri))));
+ return h('div',{class:'scr'},
+  h('div',{class:'row',style:{justifyContent:'space-between'}},h('div',null,h('h1',null,'Pemakaian harian · kardus, ATK, souvenir'),h('div',{class:'sub'},'Barang keluar '+dmy(r.from)+' s/d '+dmy(r.to)+' · '+(r.pilih==='ALL'?'semua gudang yang boleh kamu akses':r.pilih)+' · hanya baca')),h('button',{class:'btn ghost',onclick:csv},'Unduh CSV')),
+  h('div',{class:'row'},[7,14,30,90].map(d=>h('button',{class:'btn sm '+(d===days?'y2':'ghost'),onclick:()=>{C.pkDays=d;render();}},d+' hari')),h('label',{class:'row small'},'Sampai ',h('input',{type:'date',value:to,max:today(),onchange:e=>{C.pkTo=e.target.value||today();render();}})),r.can_all&&h('select',{onchange:e=>{C.pkWh=e.target.value;render();}},h('option',{value:'ALL'},'Semua gudang'),...(S.whs||[]).map(w=>h('option',{value:w.code,selected:w.code===wh},w.code+' · '+w.name)))),
+  h('div',{class:'ddg',style:{gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))'}},PK_CAT.map(c=>tile(c[0]))),
+  h('div',{class:'sub small'},'Jumlah dihitung dari qty barang keluar; satuan antar barang berbeda (lembar, roll, pcs), jadi angka total adalah jumlah qty, bukan nilai rupiah.'),
+  h('div',{class:'card col'},h('b',null,'Barang keluar per hari'),svg,legend),
+  h('div',{class:'card col'},h('div',{class:'row',style:{justifyContent:'space-between'}},h('b',null,'Per barang'),h('div',{class:'row'},chip('','Semua'),PK_CAT.map(c=>chip(c[0],c[1])))),
+   table([['Kategori'],['Barang'],['Satuan'],[r.to===today()?'Hari ini':dmy(r.to).slice(0,5),1],[r.days+' hari',1],['Sisa stok',1],['Tren']],items.map(i=>h('tr',null,h('td',null,nm(i.kat)),h('td',null,i.item),h('td',null,i.uom),h('td',{class:'num'},i.hari?h('b',null,fmt(i.hari)):'-'),h('td',{class:'num'},fmt(i.keluar)),h('td',{class:'num'},fmt(i.sisa)),h('td',null,spark(i.seri))))),
+   !items.length&&h('div',{class:'sub'},'Belum ada transaksi pada periode ini.')),
+  h('div',{class:'card col'},h('b',null,'Peruntukan'),h('div',{class:'sub small'},'Untuk apa barang dipakai dalam '+r.days+' hari'),table([['Peruntukan']].concat(PK_CAT.map(c=>[c[1],1]),[['Total',1]]),r.peruntukan.map(p=>h('tr',null,h('td',null,p.peruntukan),PK_CAT.map(c=>h('td',{class:'num'},p[c[0]]?fmt(p[c[0]]):'-')),h('td',{class:'num'},h('b',null,fmt(p.total))))))),
+  r.per_wh.length>1&&h('div',{class:'card col'},h('b',null,'Per gudang'),table([['Gudang']].concat(PK_CAT.map(c=>[c[1],1])),r.per_wh.map(w=>h('tr',null,h('td',null,w.code+' · '+w.name),PK_CAT.map(c=>h('td',{class:'num'},fmt(w[c[0]]))))))),
+  h('div',{class:'card col'},h('b',null,'Transaksi '+dmy(r.to)),r.detail.length?table([['Gudang'],['Kategori'],['Barang'],['Qty',1],['Satuan'],['Penerima / customer'],['Peruntukan'],['No DO'],['Oleh']],r.detail.map(d=>h('tr',null,h('td',null,d.wh),h('td',null,nm(d.kat)),h('td',null,d.item),h('td',{class:'num'},fmt(d.qty)),h('td',null,d.uom),h('td',null,d.tujuan),h('td',null,d.peruntukan),h('td',null,d.do_no),h('td',null,d.by)))):h('div',{class:'sub'},'Tidak ada barang keluar pada tanggal ini.')));
+};
+</script>
