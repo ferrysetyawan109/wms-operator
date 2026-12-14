@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Catatan Darurat WMS</title>
+<style>
+:root{--ink:#16181D;--paper:#F5F2EA;--card:#FFFFFF;--line:#E3DDCF;--soft:#6B665A;--acc:#FFC400;--blue:#2F6FB3;--red:#B23A2E;--green:#1F6B43}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--paper);color:var(--ink)}
+header{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+header h1{font-size:17px;margin:0;flex:1}
+header .who{font-size:12px;color:#C9C4B8;text-align:right}
+.banner{background:#FFF3C4;border-bottom:1px solid #E8D58A;padding:8px 16px;font-size:13px}
+main{max-width:640px;margin:0 auto;padding:14px 14px 110px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+h2{font-size:15px;margin:0 0 10px}
+label{display:block;font-size:13px;color:var(--soft);margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ink)}
+textarea{min-height:64px;resize:vertical}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.jenis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.jenis button{padding:12px 8px;font-size:14px}
+button{font:600 15px Inter,system-ui,sans-serif;padding:12px 14px;border-radius:10px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+button.on{background:var(--acc);border-color:var(--acc)}
+button.pri{background:var(--ink);color:#fff;width:100%;font-size:16px;padding:15px}
+button.sm{padding:7px 10px;font-size:13px}
+button.ghost{border-color:var(--line)}
+button.red{border-color:var(--red);color:var(--red)}
+.item{display:grid;grid-template-columns:1fr 78px 70px 38px;gap:6px;margin-bottom:6px;align-items:center}
+.item input{padding:10px 8px}
+.item .x{padding:8px 0;border-color:var(--line);color:var(--red)}
+.ihead{display:grid;grid-template-columns:1fr 78px 70px 38px;gap:6px;font-size:12px;color:var(--soft)}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:5}
+.tabs button{flex:1;border:0;border-radius:0;padding:14px 4px;font-size:14px;background:#fff}
+.tabs button.on{background:var(--acc)}
+.rec{border-left:5px solid var(--acc)}
+.rec.done{border-left-color:var(--green);opacity:.75}
+.rec .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.tag{display:inline-block;font:800 11px Inter,sans-serif;padding:3px 7px;border-radius:99px;background:#DCE8F5;color:var(--blue);margin-right:6px}
+.tag.ok{background:#D6EDDD;color:var(--green)}
+.sub{font-size:13px;color:var(--soft)}
+.lines{font-size:14px;margin:8px 0 6px;padding-left:18px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.stat{display:flex;gap:8px;margin-bottom:12px}.stat div{flex:1;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:24px}
+.toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:9;max-width:90%}
+.toast.show{opacity:1}
+.hide{display:none}
+.filter{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header><h1>📋 Catatan Darurat WMS</h1><div class="who" id="who"></div></header>
+<div class="banner">Dipakai saat WMS tidak bisa dibuka. Data tersimpan <b>di HP ini</b>. Setelah WMS pulih: ekspor/kirim rekap, input ke WMS, lalu tandai "sudah diinput".</div>
+<main>
+ <!-- SETUP -->
+ <section id="vSetup" class="hide">
+  <div class="card"><h2>Siapa yang mencatat?</h2>
+   <label>Nama petugas</label><input id="sNama" placeholder="mis. Rizka">
+   <label>Gudang</label>
+   <select id="sGd"><option value="">— pilih —</option><option>WBJ21</option><option>WB11</option><option>WB18</option><option>WBJ35</option><option value="_">Lainnya…</option></select>
+   <input id="sGdL" class="hide" placeholder="Kode gudang" style="margin-top:6px">
+   <div style="margin-top:14px"><button class="pri" id="sSimpan">Mulai mencatat</button></div>
+  </div>
+ </section>
+ <!-- FORM -->
+ <section id="vForm" class="hide">
+  <div class="card"><h2>Jenis transaksi</h2><div class="jenis" id="jenis"></div></div>
+  <div class="card">
+   <div class="row"><div><label id="lDok">No dokumen</label><input id="fDok" placeholder="DO / PO / SO / Transfer"></div></div>
+   <label id="lPihak">Customer</label><input id="fPihak" placeholder="Nama customer">
+   <div class="row"><div><label>Ekspedisi / kendaraan</label><input id="fKirim" placeholder="opsional"></div></div>
+  </div>
+  <div class="card"><h2>Barang</h2>
+   <div class="ihead"><span>Kode / nama barang</span><span>Qty</span><span>Satuan</span><span></span></div>
+   <div id="items"></div>
+   <button class="sm ghost" id="addItem" style="margin-top:4px">+ Tambah barang</button>
+  </div>
+  <div class="card"><label style="margin-top:0">Catatan</label><textarea id="fCat" placeholder="mis. BIN asal, kondisi barang, kurang/lebih, penerima"></textarea></div>
+  <button class="pri" id="simpan">Simpan catatan</button>
+ </section>
+ <!-- DAFTAR -->
+ <section id="vList" class="hide">
+  <div class="stat"><div><b id="nAll">0</b><span class="sub">catatan</span></div><div><b id="nBelum">0</b><span class="sub">belum diinput</span></div><div><b id="nItem">0</b><span class="sub">baris barang</span></div></div>
+  <div class="filter"><button class="sm on" data-f="belum">Belum diinput</button><button class="sm" data-f="semua">Semua</button></div>
+  <div id="list"></div>
+ </section>
+ <!-- KIRIM -->
+ <section id="vKirim" class="hide">
+  <div class="card"><h2>Kirim / ekspor</h2>
+   <p class="sub" style="margin-top:0">Pilih yang belum diinput saja, atau semua catatan di HP ini.</p>
+   <div class="filter" id="kFilter"><button class="sm on" data-k="belum">Belum diinput</button><button class="sm" data-k="semua">Semua</button></div>
+   <button class="pri" id="kWa" style="margin-bottom:8px">Kirim rekap (WA / bagikan)</button>
+   <button class="pri" id="kCsv" style="background:#fff;color:var(--ink);margin-bottom:8px">Unduh CSV (untuk Excel)</button>
+   <button class="pri" id="kCopy" style="background:#fff;color:var(--ink)">Salin rekap teks</button>
+  </div>
+  <div class="card"><h2>Pengaturan</h2>
+   <p class="sub" style="margin:0 0 8px" id="kWho"></p>
+   <button class="sm ghost" id="kGanti">Ganti petugas / gudang</button>
+   <p class="sub" style="margin:14px 0 6px">Hapus catatan yang <b>sudah diinput</b> ke WMS dari HP ini:</p>
+   <button class="sm red" id="kHapus">Hapus yang sudah diinput</button>
+  </div>
+ </section>
+</main>
+<nav class="tabs"><button data-v="vForm" class="on">＋ Catat</button><button data-v="vList">Daftar <span id="tBadge"></span></button><button data-v="vKirim">Kirim</button></nav>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const KEY='wmsDarurat.v1',KS='wmsDarurat.set';
+let mem={recs:[],set:null},bisaSimpan=true;
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){bisaSimpan=false;return mem[k===KEY?'recs':'set']??d;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){bisaSimpan=false;mem[k===KEY?'recs':'set']=v;toast('⚠ Penyimpanan HP penuh/terkunci — segera kirim rekap');}}
+let recs=load(KEY,[]),set=load(KS,null);
+const JENIS=[['DO_KELUAR','DO keluar / kirim','No DO','Customer'],['AMBIL_CUST','Diambil customer','No DO','Customer'],['TERIMA','Terima barang','No PO / surat jalan','Supplier / pengirim'],['TRF_KELUAR','Transfer keluar','No transfer','Gudang tujuan'],['TRF_MASUK','Transfer masuk','No transfer','Gudang asal'],['RETUR','Retur','No retur / DO asal','Customer / supplier'],['LAIN','Lainnya','No dokumen','Pihak terkait']];
+let jenis='DO_KELUAR';
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200);}
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function jam(iso){const d=new Date(iso);return d.toLocaleDateString('id-ID',{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});}
+function jn(k){return (JENIS.find(j=>j[0]===k)||JENIS[6]);}
+/* views */
+function show(v){['vSetup','vForm','vList','vKirim'].forEach(x=>$(x).classList.toggle('hide',x!==v));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+ document.querySelector('.tabs').classList.toggle('hide',v==='vSetup');if(v==='vList')drawList();window.scrollTo(0,0);}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+function drawWho(){$('who').innerHTML=set?esc(set.nama)+'<br>'+esc(set.gd):'';$('kWho').textContent=set?'Petugas: '+set.nama+' · Gudang: '+set.gd:'';
+ const b=recs.filter(r=>!r.done).length;$('tBadge').textContent=b?'('+b+')':'';}
+/* setup */
+$('sGd').onchange=()=>$('sGdL').classList.toggle('hide',$('sGd').value!=='_');
+$('sSimpan').onclick=()=>{const nama=$('sNama').value.trim(),gd=$('sGd').value==='_'?$('sGdL').value.trim().toUpperCase():$('sGd').value;
+ if(!nama||!gd){toast('Isi nama dan gudang');return;}set={nama,gd};save(KS,set);drawWho();show('vForm');};
+$('kGanti').onclick=()=>{if(set){$('sNama').value=set.nama;const o=[...$('sGd').options].some(x=>x.value===set.gd);$('sGd').value=o?set.gd:'_';$('sGdL').value=o?'':set.gd;$('sGdL').classList.toggle('hide',o);}show('vSetup');};
+/* form */
+function drawJenis(){$('jenis').innerHTML='';JENIS.forEach(j=>{const b=document.createElement('button');b.textContent=j[1];if(j[0]===jenis)b.className='on';b.onclick=()=>{jenis=j[0];drawJenis();};$('jenis').append(b);});
+ const j=jn(jenis);$('lDok').textContent=j[2];$('lPihak').textContent=j[3];$('fPihak').placeholder=j[3];}
+function addItem(v){const d=document.createElement('div');d.className='item';
+ d.innerHTML='<input class="nm" placeholder="Kode / nama"><input class="qt" type="number" inputmode="decimal" min="0" step="any" placeholder="0"><input class="st" placeholder="pcs"><button class="x" title="Hapus baris">✕</button>';
+ if(v){d.querySelector('.nm').value=v.nm;d.querySelector('.qt').value=v.qt;d.querySelector('.st').value=v.st;}
+ d.querySelector('.x').onclick=()=>{if($('items').children.length>1)d.remove();else d.querySelectorAll('input').forEach(i=>i.value='');};
+ $('items').append(d);return d;}
+$('addItem').onclick=()=>addItem().querySelector('.nm').focus();
+function resetForm(){['fDok','fPihak','fKirim','fCat'].forEach(i=>$(i).value='');$('items').innerHTML='';addItem();}
+$('simpan').onclick=()=>{const items=[...$('items').children].map(d=>({nm:d.querySelector('.nm').value.trim(),qt:d.querySelector('.qt').value.trim(),st:d.querySelector('.st').value.trim()||'pcs'})).filter(x=>x.nm||x.qt);
+ const dok=$('fDok').value.trim();
+ if(!dok&&!items.length){toast('Isi no dokumen atau minimal 1 barang');return;}
+ if(items.some(x=>!x.nm||!x.qt)){toast('Setiap baris barang perlu nama dan qty');return;}
+ const r={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),at:new Date().toISOString(),jenis,dok,pihak:$('fPihak').value.trim(),kirim:$('fKirim').value.trim(),cat:$('fCat').value.trim(),items,nama:set.nama,gd:set.gd,done:false};
+ recs.unshift(r);save(KEY,recs);drawWho();resetForm();toast('✓ Tersimpan di HP ini ('+recs.filter(x=>!x.done).length+' belum diinput)');};
+/* list */
+let filt='belum';
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filt=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b));drawList();});
+function drawList(){$('nAll').textContent=recs.length;$('nBelum').textContent=recs.filter(r=>!r.done).length;$('nItem').textContent=recs.reduce((a,r)=>a+r.items.length,0);
+ const L=$('list');L.innerHTML='';const rs=recs.filter(r=>filt==='semua'||!r.done);
+ if(!rs.length){L.innerHTML='<div class="card sub">Belum ada catatan'+(filt==='belum'?' yang belum diinput':'')+'.</div>';return;}
+ rs.forEach(r=>{const c=document.createElement('div');c.className='card rec'+(r.done?' done':'');
+  c.innerHTML='<div class="top"><div><span class="tag'+(r.done?' ok':'')+'">'+esc(jn(r.jenis)[1])+'</span><b>'+esc(r.dok||'(tanpa no)')+'</b><div class="sub">'+esc(r.pihak||'-')+(r.kirim?' · '+esc(r.kirim):'')+'</div></div><div class="sub" style="text-align:right;white-space:nowrap">'+jam(r.at)+'<br>'+esc(r.gd)+'</div></div>'
+   +'<ul class="lines">'+r.items.map(i=>'<li>'+esc(i.nm)+' — <b>'+esc(i.qt)+'</b> '+esc(i.st)+'</li>').join('')+'</ul>'
+   +(r.cat?'<div class="sub">📝 '+esc(r.cat)+'</div>':'')+'<div class="sub">oleh '+esc(r.nama)+(r.done?' · ✓ sudah diinput':'')+'</div>'
+   +'<div class="acts"><button class="sm '+(r.done?'ghost':'')+'" data-a="done">'+(r.done?'Batal tandai':'✓ Sudah diinput ke WMS')+'</button>'+(r.done?'':'<button class="sm ghost" data-a="edit">Ubah</button>')+'<button class="sm red" data-a="del">Hapus</button></div>';
+  c.querySelector('[data-a=done]').onclick=()=>{r.done=!r.done;r.doneAt=r.done?new Date().toISOString():null;save(KEY,recs);drawWho();drawList();};
+  const e=c.querySelector('[data-a=edit]');if(e)e.onclick=()=>{jenis=r.jenis;drawJenis();$('fDok').value=r.dok;$('fPihak').value=r.pihak;$('fKirim').value=r.kirim;$('fCat').value=r.cat;$('items').innerHTML='';r.items.forEach(addItem);
+   recs=recs.filter(x=>x!==r);save(KEY,recs);drawWho();show('vForm');toast('Ubah lalu tekan Simpan');};
+  const d=c.querySelector('[data-a=del]');d.onclick=()=>{if(d.dataset.k){recs=recs.filter(x=>x!==r);save(KEY,recs);drawWho();drawList();toast('Dihapus');}else{d.dataset.k=1;d.textContent='Yakin hapus?';setTimeout(()=>{if(d.isConnected){delete d.dataset.k;d.textContent='Hapus';}},3000);}};
+  L.append(c);});}
+/* kirim */
+let kf='belum';
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kf=b.dataset.k;document.querySelectorAll('[data-k]').forEach(x=>x.classList.toggle('on',x===b));});
+const pilih=()=>recs.filter(r=>kf==='semua'||!r.done).slice().reverse();
+function rekap(){const rs=pilih();if(!rs.length)return '';
+ return '*CATATAN DARURAT WMS* — '+set.gd+'\nOleh: '+set.nama+' · dibuat '+jam(new Date().toISOString())+'\n'+rs.length+' catatan\n\n'+rs.map((r,i)=>(i+1)+'. ['+jn(r.jenis)[1]+'] '+(r.dok||'(tanpa no)')+' · '+jam(r.at)+(r.pihak?'\n   '+r.pihak:'')+(r.kirim?' · '+r.kirim:'')+'\n'+r.items.map(x=>'   - '+x.nm+' : '+x.qt+' '+x.st).join('\n')+(r.cat?'\n   Catatan: '+r.cat:'')+(r.done?'\n   ✓ sudah diinput':'')).join('\n\n');}
+$('kWa').onclick=async()=>{const t=rekap();if(!t){toast('Tidak ada catatan');return;}
+ if(navigator.share){try{await navigator.share({title:'Catatan Darurat WMS',text:t});return;}catch(e){if(e.name==='AbortError')return;}}
+ window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');};
+$('kCopy').onclick=async()=>{const t=rekap();if(!t){toast('Tidak ada catatan');return;}try{await navigator.clipboard.writeText(t);toast('Rekap disalin');}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{document.execCommand('copy');toast('Rekap disalin');}catch(_){toast('Gagal menyalin');}a.remove();}};
+let DL=null;try{if(window.claude&&typeof claude.use==='function')claude.use('downloads').then(d=>{DL=d;}).catch(()=>{});}catch(e){}
+$('kCsv').onclick=async()=>{const rs=pilih();if(!rs.length){toast('Tidak ada catatan');return;}
+ const q=v=>{v=String(v??'');return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+ const head=['waktu','gudang','petugas','jenis','no_dokumen','customer_supplier','ekspedisi','barang','qty','satuan','catatan','sudah_diinput','id'];
+ const rows=[head.join(';')];rs.forEach(r=>r.items.forEach(x=>rows.push([new Date(r.at).toLocaleString('id-ID'),r.gd,r.nama,jn(r.jenis)[1],r.dok,r.pihak,r.kirim,x.nm,String(x.qt).replace('.',','),x.st,r.cat,r.done?'ya':'belum',r.id].map(q).join(';'))));
+ const isi='﻿'+rows.join('\r\n'),nama='catatan_darurat_'+set.gd+'_'+new Date().toISOString().slice(0,16).replace(/[-:T]/g,'')+'.csv';
+ if(DL){try{await DL.save({filename:nama,data:isi});toast('CSV disimpan');}catch(e){toast(e&&e.code==='declined'?'Unduhan dibatalkan':'Unduh tidak bisa di sini — pakai "Kirim rekap"');}return;}
+ const blob=new Blob([isi],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download=nama;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);toast('CSV diunduh');};
+$('kHapus').onclick=function(){const n=recs.filter(r=>r.done).length;if(!n){toast('Belum ada yang ditandai sudah diinput');return;}
+ if(!this.dataset.k){this.dataset.k=1;this.textContent='Yakin hapus '+n+' catatan?';setTimeout(()=>{delete this.dataset.k;this.textContent='Hapus yang sudah diinput';},3000);return;}
+ recs=recs.filter(r=>!r.done);save(KEY,recs);drawWho();delete this.dataset.k;this.textContent='Hapus yang sudah diinput';toast(n+' catatan dihapus');};
+/* start */
+drawJenis();resetForm();drawWho();show(set?'vForm':'vSetup');
+if(!bisaSimpan)toast('⚠ HP tidak mengizinkan penyimpanan — data hilang bila halaman ditutup');
+})();
+</script>
+</body>
+</html>
